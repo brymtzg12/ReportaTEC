@@ -35,6 +35,7 @@ Para conectarla a la base de datos, copia `.env.example` como `.env` y pon las c
    1. `supabase/migrations/0001_esquema.sql`
    2. `supabase/migrations/0002_seguridad.sql`
    3. `supabase/seed.sql`
+   4. `supabase/migrations/0003_canalizacion.sql`
 3. En **Project Settings → API** copia la *Project URL* y la clave *anon public* a tu `.env`:
    ```
    VITE_SUPABASE_URL=https://xxxx.supabase.co
@@ -78,7 +79,6 @@ src/
 supabase/
   migrations/     Tablas, reglas de seguridad y función crear_reporte
   seed.sql        Datos de arranque (provisionales)
-docs/             Propuesta y plan de implementación
 ```
 
 ## Modelo de datos
@@ -98,3 +98,5 @@ docs/             Propuesta y plan de implementación
 Estados de un reporte: `recibido → asignado → en_proceso → resuelto` (o `rechazado`).
 
 El ciudadano no lee ni escribe tablas directamente: crea su reporte con la función `crear_reporte()`, que valida los datos, evita duplicados al reintentar (con `clave_envio`) y regresa el folio. Un funcionario solo ve los reportes de su dependencia y solo puede cambiar el estado.
+
+Al guardarse, cada reporte se **canaliza solo**: si llegó por GPS se le asigna la colonia o ejido más cercano, y con su zona y su categoría se elige la dependencia (primero `reglas_canalizacion`, si no, la dependencia de la categoría). El ciudadano consulta su avance con `consultar_folio()`, que no muestra la descripción, las fotos ni las coordenadas. Los funcionarios cambian el estado con `cambiar_estado()`, que solo permite los pasos válidos y guarda una nota en el historial.

@@ -17,3 +17,7 @@ desktop.ini
 *.log
 .vscode/*
 !.vscode/extensions.json
+
+# Archivos locales que no van en el repositorio
+.claude/
+docs/
