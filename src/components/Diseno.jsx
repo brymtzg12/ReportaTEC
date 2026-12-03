@@ -84,6 +84,14 @@ export default function Diseno() {
           </div>
           <span className="pie__emergencia">Emergencias: llama al <strong>911</strong></span>
         </div>
+        <div className="contenedor pie__legal">
+          <nav aria-label="Información">
+            <Link to="/como-funciona">Cómo funciona</Link>
+            <Link to="/privacidad">Aviso de privacidad</Link>
+            <Link to="/terminos">Términos de uso</Link>
+          </nav>
+          <span>© {new Date().getFullYear()} ReportaTEC</span>
+        </div>
       </footer>
     </div>
   )

@@ -48,8 +48,8 @@
   --sombra-hoja: 0 1px 2px rgb(40 24 96 / 0.05), 0 8px 24px -12px rgb(40 24 96 / 0.16);
 
   /* Tipografía */
-  --fuente-display: "Bricolage Grotesque", "Arial Narrow", sans-serif;
-  --fuente-texto: "Onest", system-ui, sans-serif;
+  --fuente-display: "Bricolage Grotesque Variable", "Arial Narrow", sans-serif;
+  --fuente-texto: "Onest Variable", system-ui, sans-serif;
   --fuente-mono: "IBM Plex Mono", ui-monospace, monospace;
 
   --texto-xs: 0.8125rem;

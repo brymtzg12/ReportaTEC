@@ -52,10 +52,8 @@ export async function comprimirImagen(archivo) {
   }
   if (!blob) throw new Error('No se pudo procesar la imagen.')
 
-  // Si la original ya era más ligera, se queda la original
-  if (archivo.type === 'image/jpeg' && archivo.size <= blob.size && escala === 1) {
-    return archivo
-  }
+  // Siempre se sube la versión redibujada, aunque la original pese menos: así no viajan
+  // los metadatos de la foto (modelo del celular, fecha y a veces la ubicación de la casa).
   const nombre = archivo.name.replace(/\.[^.]+$/, '') + '.jpg'
   return new File([blob], nombre, { type: 'image/jpeg', lastModified: Date.now() })
 }

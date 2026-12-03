@@ -1,5 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
-import { cargarResoluciones } from '../lib/panel'
+import { useMemo } from 'react'
 
 const DIAS_ATRASO = 7
 const ABIERTOS = ['recibido', 'asignado', 'en_proceso']
@@ -23,16 +22,6 @@ function agrupar(reportes, campo, vacio) {
 
 /** Indicadores de atención de la dependencia, calculados con sus reportes. */
 export default function Indicadores({ reportes, porDependencia = false }) {
-  const [resoluciones, setResoluciones] = useState(null)
-
-  useEffect(() => {
-    let activo = true
-    cargarResoluciones()
-      .then((r) => activo && setResoluciones(r))
-      .catch(() => activo && setResoluciones({}))
-    return () => { activo = false }
-  }, [reportes])
-
   const datos = useMemo(() => {
     const ahora = Date.now()
     const total = reportes.length
@@ -41,7 +30,8 @@ export default function Indicadores({ reportes, porDependencia = false }) {
     const atrasados = abiertos.filter((r) => ahora - new Date(r.creado_en) > DIAS_ATRASO * 24 * HORA)
 
     const tiempos = resueltos
-      .map((r) => resoluciones?.[r.id] && new Date(resoluciones[r.id]) - new Date(r.creado_en))
+      // resuelto_en viene de la vista del panel (migración 0008)
+      .map((r) => r.resuelto_en && new Date(r.resuelto_en) - new Date(r.creado_en))
       .filter((t) => t > 0)
     const promedio = tiempos.length ? tiempos.reduce((a, b) => a + b, 0) / tiempos.length : null
 
@@ -56,7 +46,7 @@ export default function Indicadores({ reportes, porDependencia = false }) {
       porLugar: agrupar(reportes, 'localidad', 'Sin colonia (solo GPS)').slice(0, 8),
       porDependencia: agrupar(reportes, 'dependencia', 'Sin dependencia'),
     }
-  }, [reportes, resoluciones])
+  }, [reportes])
 
   if (reportes.length === 0) {
     return (
@@ -84,7 +74,7 @@ export default function Indicadores({ reportes, porDependencia = false }) {
         <div className="kpi">
           <dt>Tiempo promedio de atención</dt>
           <dd className="kpi__valor">
-            {resoluciones === null ? '…' : datos.promedio == null ? '—' : formatearDuracion(datos.promedio)}
+            {datos.promedio == null ? '—' : formatearDuracion(datos.promedio)}
           </dd>
           <dd className="kpi__nota">de recibido a resuelto</dd>
         </div>

@@ -26,7 +26,7 @@ Todo funciona en capas gratuitas.
 - **Fotos ligeras:** se comprimen en el celular antes de enviarse, para gastar menos datos.
 - **Ubicación** con el GPS del celular o buscando la colonia o ejido en un catálogo de casi 400 lugares reales del municipio. Se puede escribir sin acentos y, si el lugar no está, escribirlo a mano.
 - **Envío seguro ante mala señal:** si se cae la conexión, el reporte se reintenta solo y no se duplica.
-- **Folio** al terminar (ej. `RT-2612-K7Q3M`), que queda guardado en el celular.
+- **Folio** al terminar (ej. `RT-2612-K7Q3M8P`), que queda guardado en el celular.
 - **Mi folio** (`/folio`): muestra quién atiende el reporte, en qué paso va y las notas de la dependencia. No muestra la descripción, las fotos ni las coordenadas.
 
 **Para los funcionarios** (`/panel`, con cuenta)
@@ -36,9 +36,20 @@ Todo funciona en capas gratuitas.
 - Cambio de estado con nota para el ciudadano (obligatoria si el reporte no procede).
 - **Mapa** con los reportes que tienen GPS, coloreados por estado.
 - **Indicadores:** total, porcentaje resuelto, tiempo promedio de atención, reportes atrasados (más de 7 días abiertos) y gráficas por tipo de problema y por colonia.
-- **Administrador:** una cuenta marcada como administradora ve y atiende los reportes de todas las dependencias, con filtro por dependencia y una gráfica por dependencia.
+- **Administrador:** una cuenta marcada como administradora ve y atiende los reportes de todas las dependencias, con filtro por dependencia y una gráfica por dependencia. En «Indicadores» puede borrar las fotos que se subieron sin quedar en ningún reporte.
+- La sesión del panel se cierra sola tras 30 minutos sin uso.
 
-**Protecciones:** reglas RLS en todas las tablas, límite de envíos por conexión (5 por hora y 15 por día) para evitar abuso y validación de datos en la base.
+**Páginas de información:** cómo funciona con preguntas frecuentes (`/como-funciona`), aviso de privacidad (`/privacidad`) y términos de uso (`/terminos`), enlazadas en el pie y junto al botón de enviar.
+
+**Protecciones**
+
+- Reglas RLS en todas las tablas: sin sesión no se puede leer ningún reporte.
+- Límite de envíos por conexión (5 por hora y 15 por día), con la IP que pone Cloudflare, que el visitante no puede falsificar.
+- Tope de fotos sin reporte (30 por hora y 100 por día) para que nadie llene el almacenamiento.
+- Folios de 7 caracteres y límite de 20 consultas fallidas por hora, para que no se puedan adivinar.
+- Las fotos se redibujan en el celular: no viajan los metadatos de la cámara (modelo, fecha, ubicación).
+- Cabeceras de seguridad en `public/_headers`: política de contenido (CSP), el sitio no se puede meter en un iframe y el panel no aparece en buscadores.
+- Las fuentes se sirven desde el propio sitio, sin pedirlas a Google.
 
 ---
 
@@ -67,12 +78,14 @@ Para conectarla a la base de datos, copia `.env.example` como `.env` y pon las c
    6. `supabase/migrations/0005_proteccion.sql`: límite de envíos y validaciones
    7. `supabase/migrations/0006_localidades.sql`: colonias y ejidos reales del municipio
    8. `supabase/migrations/0007_administrador.sql`: rol de administrador
-3. En **Project Settings → API** copia la *Project URL* y la clave *anon public* a tu `.env`:
+   9. `supabase/migrations/0008_endurecimiento.sql`: límites contra abuso, folios más largos y limpieza de fotos
+3. En **Authentication → Sign In / Providers** apaga **Allow new users to sign up**. Las cuentas del panel solo las crea el administrador (siguiente sección); si el registro queda abierto, cualquiera puede crear cuentas con la clave pública.
+4. En **Project Settings → API** copia la *Project URL* y la clave *anon public* a tu `.env`:
    ```
    VITE_SUPABASE_URL=https://xxxx.supabase.co
    VITE_SUPABASE_ANON_KEY=eyJ...
    ```
-4. Reinicia `npm run dev`. El aviso de «modo sin conexión» debe desaparecer.
+5. Reinicia `npm run dev`. El aviso de «modo sin conexión» debe desaparecer.
 
 La clave *anon* es pública por diseño. Lo que protege los datos son las reglas RLS. **Nunca** pongas la clave *service_role* en el `.env` ni en el código.
 
@@ -106,7 +119,12 @@ where id = (select id from auth.users where email = 'correo@ejemplo.com');
 3. En **Environment variables** agrega `VITE_SUPABASE_URL` y `VITE_SUPABASE_ANON_KEY`.
 4. Rama de producción: por ahora es `dev`. Cuando `dev` se una a `main`, se cambia a `main` en **Settings → Builds & deployments**.
 
-El archivo `public/_redirects` hace que las rutas (`/reportar`, `/folio`, `/panel`) funcionen al recargar la página.
+El archivo `public/_redirects` hace que las rutas (`/reportar`, `/folio`, `/panel`) funcionen al recargar la página. `public/_headers` agrega las cabeceras de seguridad: si se usa un servicio nuevo (otra API, analítica u otro mapa), hay que agregar su dominio a la línea `Content-Security-Policy` o el navegador lo bloqueará. Si cambia el proyecto de Supabase, también hay que cambiar ahí su dirección.
+
+## Antes de publicar
+
+- Pon un correo real del equipo en `CORREO_CONTACTO` (`src/lib/legal.js`). Aparece en el aviso de privacidad y en los términos para que la gente pida ver o borrar sus datos.
+- El aviso de privacidad promete borrar fotos y descripción **un año después de cerrar** cada reporte. Si se cambia ese plazo, hay que cambiarlo también en `src/pages/Privacidad.jsx`.
 
 ## Ramas y forma de trabajo
 
@@ -123,7 +141,8 @@ En GitHub → **Settings → Branches** agrega una regla para `main` que pida pu
 
 ```
 src/
-  pages/          Inicio, Reportar, Folio, Panel y página 404
+  pages/          Inicio, Reportar, Folio, Panel, Cómo funciona, Privacidad,
+                  Términos y página 404 (cada una se descarga al visitarla)
   components/     Formulario (fotos, ubicación, buscador de colonias), detalle,
                   mapa e indicadores del panel, escena 3D de la portada, iconos
   lib/            Supabase, catálogos, envío de reportes, folios, panel,
@@ -131,8 +150,11 @@ src/
   styles/         tokens.css (colores, tipografía, espacios) y app.css
 public/
   fondos/         Foto de la portada (versión de escritorio y de celular)
+  iconos/         Íconos para instalar la app en el celular
+  compartir.jpg   Imagen que aparece al compartir la liga (WhatsApp, Facebook)
+  _headers        Cabeceras de seguridad de Cloudflare
 supabase/
-  migrations/     Tablas, seguridad y funciones (0001 a 0007)
+  migrations/     Tablas, seguridad y funciones (0001 a 0008)
   seed.sql        Datos de arranque
 ```
 
@@ -144,7 +166,7 @@ supabase/
 - **Páginas internas:** estilo de trámite, con hojas limpias y sin efectos, pensado para leerse rápido en un celular de gama media.
 - **Colores de estado** iguales en el folio, el panel y el mapa: naranja = recibido, azul = en atención, verde = resuelto, gris = no procede.
 
-Foto de la portada: *Catedral Patronal de San Pedro de las Colonias*, de Emmanuel Hernández López, [CC BY-SA 4.0](https://commons.wikimedia.org/wiki/File:Catedral_Patronal_de_San_Pedro_de_las_Colonias.jpg), recortada y con tinte. Es provisional: se cambiará por una foto propia.
+Foto de la portada: *Catedral Patronal de San Pedro de las Colonias*, de Emmanuel Hernández López, [CC BY-SA 4.0](https://commons.wikimedia.org/wiki/File:Catedral_Patronal_de_San_Pedro_de_las_Colonias.jpg), recortada y con tinte. Es provisional: se cambiará por una foto propia. `public/compartir.jpg` también usa esa foto, así que hay que rehacerla cuando se cambie.
 
 ## Modelo de datos
 

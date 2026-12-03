@@ -3,13 +3,16 @@ import { supabase } from './supabase'
 const CLAVE_LOCAL = 'reportatec:folios'
 const MAX_GUARDADOS = 10
 
-/** Folio con el formato RT-AAMM-XXXXX (sin 0, 1, I ni O en la parte final). */
-export const FORMATO_FOLIO = /^RT-\d{4}-[2-9A-HJ-NP-Z]{5}$/
+/**
+ * Folio con el formato RT-AAMM-XXXXXXX (sin 0, 1, I ni O en la parte final).
+ * Los folios de antes de la migración 0008 tienen 5 caracteres al final y siguen siendo válidos.
+ */
+export const FORMATO_FOLIO = /^RT-\d{4}-(?:[2-9A-HJ-NP-Z]{7}|[2-9A-HJ-NP-Z]{5})$/
 
 /** Limpia lo que escribe el ciudadano: mayúsculas, sin espacios y con guiones. */
 export function normalizarFolio(texto) {
   const limpio = texto.toUpperCase().replace(/[^A-Z0-9]/g, '')
-  const m = limpio.match(/^(?:RT)?(\d{4})([A-Z0-9]{5})$/)
+  const m = limpio.match(/^(?:RT)?(\d{4})([A-Z0-9]{7}|[A-Z0-9]{5})$/)
   return m ? `RT-${m[1]}-${m[2]}` : texto.trim().toUpperCase()
 }
 

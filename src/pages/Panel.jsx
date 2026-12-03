@@ -1,10 +1,35 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import DetalleReporte from '../components/DetalleReporte'
+import FotosHuerfanas from '../components/FotosHuerfanas'
 import Indicadores from '../components/Indicadores'
 import MapaReportes from '../components/MapaReportes'
 import { ESTADOS, formatearFecha } from '../lib/folios'
-import { cargarFuncionario, cargarReportes, cerrarSesion, iniciarSesion, useSesion } from '../lib/panel'
+import { CLAVE_ACTIVIDAD, MAX_REPORTES, cargarFuncionario, cargarReportes, cerrarSesion, iniciarSesion, marcar, useSesion } from '../lib/panel'
 import { supabase } from '../lib/supabase'
+
+// En computadoras compartidas del Ayuntamiento la sesión se cierra sola tras 30 min sin uso.
+const INACTIVIDAD_MS = 30 * 60 * 1000
+
+function useCierrePorInactividad(activo) {
+  useEffect(() => {
+    if (!activo) return
+    const revisar = () => {
+      const ultima = Number(localStorage.getItem(CLAVE_ACTIVIDAD) ?? Date.now())
+      if (Date.now() - ultima > INACTIVIDAD_MS) cerrarSesion()
+    }
+    revisar() // si se abrió el panel después de mucho tiempo, se cierra de una vez
+    marcar()
+    const eventos = ['pointerdown', 'keydown', 'scroll']
+    eventos.forEach((e) => window.addEventListener(e, marcar, { passive: true }))
+    const intervalo = setInterval(revisar, 60 * 1000)
+    document.addEventListener('visibilitychange', revisar)
+    return () => {
+      eventos.forEach((e) => window.removeEventListener(e, marcar))
+      clearInterval(intervalo)
+      document.removeEventListener('visibilitychange', revisar)
+    }
+  }, [activo])
+}
 
 const FILTROS = ['todos', 'recibido', 'asignado', 'en_proceso', 'resuelto', 'rechazado']
 const VISTAS = [['lista', 'Lista'], ['mapa', 'Mapa'], ['indicadores', 'Indicadores']]
@@ -25,6 +50,8 @@ export default function Panel() {
       .catch(() => activo && setFuncionario({ estado: 'error' }))
     return () => { activo = false }
   }, [sesion])
+
+  useCierrePorInactividad(Boolean(sesion))
 
   if (!supabase) {
     return (
@@ -97,9 +124,11 @@ function Acceso() {
       await iniciarSesion(correo, contrasena)
     } catch (e) {
       setError(
-        e?.code === 'invalid_credentials' || e?.status === 400
-          ? 'El correo o la contraseña no son correctos.'
-          : 'No se pudo iniciar sesión. Revisa tu conexión.',
+        e?.status === 429 || e?.code === 'over_request_rate_limit'
+          ? 'Hubo demasiados intentos. Espera unos minutos y vuelve a intentarlo.'
+          : e?.code === 'invalid_credentials' || e?.status === 400
+            ? 'El correo o la contraseña no son correctos.'
+            : 'No se pudo iniciar sesión. Revisa tu conexión.',
       )
       setEnviando(false)
     }
@@ -215,6 +244,12 @@ function Tablero({ funcionario }) {
         </div>
       </header>
 
+      {reportes.lista.length >= MAX_REPORTES && (
+        <p className="nota">
+          Se muestran los {MAX_REPORTES} reportes más recientes; los indicadores se calculan solo con ellos.
+        </p>
+      )}
+
       <div className="tablero__controles">
       <div className="vistas" role="group" aria-label="Vista del panel">
         {VISTAS.map(([clave, nombre]) => (
@@ -253,7 +288,12 @@ function Tablero({ funcionario }) {
 
       {vista === 'indicadores' ? (
         reportes.estado === 'listo'
-          ? <Indicadores reportes={deLaDependencia} porDependencia={esAdmin && dependencia === 'todas'} />
+          ? (
+            <>
+              <Indicadores reportes={deLaDependencia} porDependencia={esAdmin && dependencia === 'todas'} />
+              {esAdmin && <FotosHuerfanas />}
+            </>
+          )
           : <p className="tablero__vacio" role="status">Cargando reportes…</p>
       ) : (
       <>

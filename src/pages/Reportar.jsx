@@ -308,7 +308,7 @@ export default function Reportar() {
               </span>
               <fieldset>
                 <legend>Fotos</legend>
-                <p className="bloque__ayuda">Hasta tres. Que se vea bien el problema y algo del lugar.</p>
+                <p className="bloque__ayuda">Hasta tres. Que se vea bien el problema y algo del lugar; evita que salgan rostros o placas de autos.</p>
                 <CampoFotos fotos={fotos} setFotos={setFotos} idError={mostrar('fotos') ? 'error-fotos' : undefined} />
                 {mostrar('fotos') && <p id="error-fotos" className="error-campo">{errores.fotos}</p>}
               </fieldset>
@@ -402,6 +402,10 @@ export default function Reportar() {
               {enviando
                 ? 'No cierres esta página. Si se va la señal, se reintenta solo.'
                 : 'Al enviarlo recibirás un folio para consultar su avance.'}
+            </p>
+            <p className="envio__legal">
+              Al enviar aceptas los <Link to="/terminos">términos de uso</Link> y el{' '}
+              <Link to="/privacidad">aviso de privacidad</Link>. No pedimos tu nombre ni tu teléfono.
             </p>
           </div>
         </form>

@@ -15,7 +15,15 @@ export function useSesion() {
   return estado
 }
 
+/** Última vez que se usó el panel; sirve para cerrar la sesión tras un rato sin uso. */
+export const CLAVE_ACTIVIDAD = 'reportatec:ultima-actividad'
+
+export function marcar() {
+  try { localStorage.setItem(CLAVE_ACTIVIDAD, String(Date.now())) } catch { /* sin espacio */ }
+}
+
 export async function iniciarSesion(correo, contrasena) {
+  marcar() // así no se cierra enseguida por una marca vieja de otro día
   const { error } = await supabase.auth.signInWithPassword({ email: correo.trim(), password: contrasena })
   if (error) throw error
 }
@@ -40,13 +48,16 @@ export async function cargarFuncionario(id) {
   }
 }
 
+/** Máximo de reportes que carga el panel (los más recientes). */
+export const MAX_REPORTES = 1000
+
 /** Reportes de la dependencia del funcionario (las reglas RLS filtran el resto). */
 export async function cargarReportes() {
   const { data, error } = await supabase
     .from('reportes_panel')
     .select('*')
     .order('creado_en', { ascending: false })
-    .limit(500)
+    .limit(MAX_REPORTES)
   if (error) throw error
   // Si el ciudadano escribió una colonia que no está en el catálogo, se muestra marcada.
   return data.map((r) => ({
@@ -65,16 +76,19 @@ export async function cargarHistorial(reporteId) {
   return data
 }
 
-/** Fecha en que se resolvió cada reporte de la dependencia: { reporteId: fecha ISO }. */
-export async function cargarResoluciones() {
-  const { data, error } = await supabase
-    .from('historial_estados')
-    .select('reporte_id, creado_en')
-    .eq('estado_nuevo', 'resuelto')
-    .order('creado_en')
+/** Fotos que se subieron pero no quedaron en ningún reporte (solo las ve el administrador). */
+export async function cargarFotosHuerfanas() {
+  const { data, error } = await supabase.rpc('fotos_huerfanas')
   if (error) throw error
-  // Si un reporte se reabrió y se volvió a resolver, cuenta la última vez.
-  return Object.fromEntries(data.map((h) => [h.reporte_id, h.creado_en]))
+  return data ?? []
+}
+
+/** Borra fotos huérfanas con la API de Storage, en tandas de 100. */
+export async function borrarFotos(rutas) {
+  for (let i = 0; i < rutas.length; i += 100) {
+    const { error } = await supabase.storage.from('fotos-reportes').remove(rutas.slice(i, i + 100))
+    if (error) throw error
+  }
 }
 
 /** Enlaces temporales (1 hora) para ver las fotos del bucket privado. */

@@ -31,7 +31,10 @@ export default function Folio() {
       setConsulta(reporte ? { estado: 'listo', reporte } : { estado: 'no-existe', folio })
     } catch (error) {
       console.error('Error al consultar el folio', error)
-      setConsulta({ estado: 'error' })
+      // 22023: la base frenó la consulta por demasiados folios inexistentes desde esta conexión
+      setConsulta(error?.code === '22023' && error.message
+        ? { estado: 'error', mensaje: error.message }
+        : { estado: 'error' })
     }
     requestAnimationFrame(() => resultadoRef.current?.focus())
   }, [])
@@ -78,7 +81,7 @@ export default function Folio() {
               className="control control--folio"
               value={texto}
               onChange={(e) => setTexto(e.target.value)}
-              placeholder="RT-2611-K7Q3M"
+              placeholder="RT-2612-K7Q3M8P"
               autoComplete="off"
               autoCapitalize="characters"
               spellCheck={false}
@@ -91,7 +94,7 @@ export default function Folio() {
           </div>
           {invalido ? (
             <p id="error-folio" className="error-campo">
-              Revisa el folio: empieza con RT y tiene la forma RT-2611-K7Q3M.
+              Revisa el folio: empieza con RT y tiene la forma RT-2612-K7Q3M8P.
             </p>
           ) : (
             <p id="ayuda-folio" className="buscador__ayuda">Puedes escribirlo con o sin guiones.</p>
@@ -139,7 +142,7 @@ export default function Folio() {
         {consulta.estado === 'error' && (
           <div className="alerta">
             <strong>No se pudo consultar el folio.</strong>
-            Revisa tu conexión a internet e inténtalo de nuevo.
+            {consulta.mensaje ?? 'Revisa tu conexión a internet e inténtalo de nuevo.'}
           </div>
         )}
       </div>
