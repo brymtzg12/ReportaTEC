@@ -9,7 +9,7 @@ const ESTILO_OSCURO = 'https://tiles.openfreemap.org/styles/dark'
 
 // En el mapa los estados se agrupan en 3 colores: con más de 3, los puntos dejan de distinguirse
 // (sobre todo para personas con daltonismo). Colores validados para fondo claro y oscuro.
-export const GRUPOS_MAPA = [
+const GRUPOS_MAPA = [
   { clave: 'sin-atender', nombre: 'Sin atender', estados: ['recibido'] },
   { clave: 'en-atencion', nombre: 'En atención', estados: ['asignado', 'en_proceso'] },
   { clave: 'cerrado', nombre: 'Cerrado', estados: ['resuelto', 'rechazado'] },

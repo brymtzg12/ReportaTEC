@@ -21,11 +21,9 @@
   --color-acento-texto: #5B3FC4;      /* texto en lila (≥ 4.5:1) */
   --color-sobre-acento: #FFFFFF;
   --color-acento-tenue: #ECE6FD;
-  --color-menta: #2F9E83;
   --color-foco: #6D4FE0;
   --color-exito: #1D7A62;
   --color-exito-tenue: #DDF3EC;
-  --color-aviso: #8A5A00;
   --color-error: #B4232F;
   --color-error-tenue: #FBE4E6;
   --color-seleccion: #F1ECFE;         /* renglón o tarjeta elegida */
@@ -43,16 +41,11 @@
   --sombra-3: 0 4px 8px rgb(40 24 96 / 0.06), 0 24px 48px -8px rgb(40 24 96 / 0.22);
   --sombra-boton: 0 1px 0 rgb(255 255 255 / 0.25) inset, 0 -2px 0 rgb(0 0 0 / 0.18) inset, 0 6px 16px -4px rgb(59 42 120 / 0.55);
   --vidrio: rgb(255 255 255 / 0.72);
-  --vidrio-borde: rgb(255 255 255 / 0.6);
   --aurora-1: rgb(139 108 240 / 0.22);
   --aurora-2: rgb(47 158 131 / 0.12);
   --aurora-3: rgb(236 140 190 / 0.14);
 
   --sombra-hoja: 0 1px 2px rgb(40 24 96 / 0.05), 0 8px 24px -12px rgb(40 24 96 / 0.16);
-
-  /* Compatibilidad con estilos anteriores */
-  --sombra-dura: var(--sombra-3);
-  --sombra-dura-sm: var(--sombra-1);
 
   /* Tipografía */
   --fuente-display: "Bricolage Grotesque", "Arial Narrow", sans-serif;
@@ -83,7 +76,6 @@
   --esp-10: 2.5rem;
   --esp-12: 3rem;
   --esp-16: 4rem;
-  --esp-20: 5rem;
 
   /* Forma */
   --radio-sm: 10px;
@@ -97,14 +89,12 @@
 
   /* Movimiento */
   --curva: cubic-bezier(0.2, 0.8, 0.2, 1);
-  --curva-resorte: cubic-bezier(0.34, 1.4, 0.5, 1);
   --duracion-rapida: 150ms;
   --duracion-media: 250ms;
   --duracion-lenta: 600ms;
 
   /* Layout */
   --ancho-lectura: 62ch;
-  --ancho-formulario: 44rem;
   --ancho-max: 74rem;
   --tactil: 44px;
   --alto-encabezado: 64px;
@@ -127,11 +117,9 @@
     --color-acento-texto: #C4B2FF;
     --color-sobre-acento: #120E24;
     --color-acento-tenue: #2A2150;
-    --color-menta: #5FD3B0;
     --color-foco: #C4B2FF;
     --color-exito: #5FD3B0;
     --color-exito-tenue: #133229;
-    --color-aviso: #F2C14E;
     --color-error: #FF8A93;
     --color-error-tenue: #3A1720;
     --color-seleccion: #221B42;
@@ -149,7 +137,6 @@
     --sombra-3: 0 4px 10px rgb(0 0 0 / 0.4), 0 28px 56px -10px rgb(0 0 0 / 0.65);
     --sombra-boton: 0 1px 0 rgb(255 255 255 / 0.4) inset, 0 -2px 0 rgb(0 0 0 / 0.2) inset, 0 8px 24px -6px rgb(180 156 255 / 0.5);
     --vidrio: rgb(26 22 48 / 0.7);
-    --vidrio-borde: rgb(255 255 255 / 0.08);
     --aurora-1: rgb(139 108 240 / 0.20);
     --aurora-2: rgb(95 211 176 / 0.08);
     --aurora-3: rgb(236 140 190 / 0.08);

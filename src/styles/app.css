@@ -234,8 +234,8 @@ main { flex: 1; }
 }
 [data-inclinable]:hover::after { opacity: 1; }
 
-/* Superficie base reutilizable */
-.superficie, .paso, .llamado {
+/* Superficie de las tarjetas de la portada */
+.paso, .llamado {
   position: relative;
   background: var(--color-superficie);
   border-radius: var(--radio-lg);
@@ -439,7 +439,7 @@ body:has(.app:not(.app--portada))::before { display: none; }
 .pagina__cabecera h1 { font-size: var(--texto-2xl); margin-bottom: var(--esp-3); }
 .pagina__cabecera p { color: var(--color-texto-suave); }
 
-.hoja, .formulario, .comprobante, .marcador, .acceso, .detalle, .reportes, .kpis, .barras, .mapa__lienzo {
+.formulario, .comprobante, .marcador, .acceso, .detalle, .reportes, .kpis, .barras, .mapa__lienzo {
   background: var(--color-superficie);
   border: 1px solid var(--color-linea);
   border-radius: var(--radio-hoja);

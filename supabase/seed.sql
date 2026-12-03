@@ -23,10 +23,6 @@ insert into public.zonas (nombre) values ('Centro'), ('Norte'), ('Sur'), ('Ejido
 insert into public.localidades (nombre, tipo, zona_id)
 select v.nombre, v.tipo::public.tipo_localidad, z.id
 from (values
-  ('Zona Centro',              'colonia', 'Centro'),
-  ('Colonia de ejemplo Norte', 'colonia', 'Norte'),
-  ('Colonia de ejemplo Sur',   'colonia', 'Sur'),
-  ('Ejido de ejemplo A',       'ejido',   'Ejidos'),
-  ('Ejido de ejemplo B',       'ejido',   'Ejidos')
+  ('Zona Centro', 'colonia', 'Centro')
 ) as v(nombre, tipo, zona)
 join public.zonas z on z.nombre = v.zona;

@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react'
 import { comprimirImagen, formatearPeso } from '../lib/comprimirImagen'
 import { IconoCamara } from './Iconos'
 
-export const MAX_FOTOS = 3
+const MAX_FOTOS = 3
 let siguienteId = 0
 
 /**

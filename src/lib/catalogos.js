@@ -1,9 +1,9 @@
 import { supabase } from './supabase'
 
 /**
- * Catálogos de respaldo. Son los mismos datos que supabase/seed.sql y se usan
- * cuando Supabase no está configurado, para poder trabajar en la interfaz sin la base de datos.
- * La lista definitiva de categorías, dependencias y localidades la entrega la Líder + Analista.
+ * Catálogos de respaldo: las mismas categorías de supabase/seed.sql y las colonias y ejidos
+ * de 0006_localidades.sql. Se usan cuando Supabase no está configurado, para poder trabajar
+ * en la interfaz sin la base de datos.
  */
 export const CATALOGOS_RESPALDO = {
   categorias: [

@@ -234,7 +234,7 @@ export default function Reportar() {
         {catalogos.origen === 'respaldo' && (
           <p className="nota nota--modo">
             <strong>Modo sin conexión a la base de datos.</strong> Falta el archivo <code>.env</code> con las claves de
-            Supabase; se usan categorías y colonias de ejemplo.
+            Supabase; se usan las categorías y colonias guardadas en la app y el reporte no se envía.
           </p>
         )}
         {catalogos.origen === 'error' && (
