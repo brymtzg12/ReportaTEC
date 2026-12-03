@@ -55,7 +55,7 @@ async function subirFoto(ruta, archivo) {
 export async function enviarReporte(datos, alAvanzar = () => {}) {
   if (!supabase) throw new ErrorDefinitivo('Falta configurar la conexión con la base de datos.')
 
-  const { claveEnvio, categoriaId, descripcion, fotos, localidadId, gps, referencia } = datos
+  const { claveEnvio, categoriaId, descripcion, fotos, localidadId, localidadOtra, gps, referencia } = datos
   const rutas = fotos.map((_, i) => `${claveEnvio}/${i + 1}.jpg`)
 
   for (let i = 0; i < fotos.length; i++) {
@@ -75,6 +75,7 @@ export async function enviarReporte(datos, alAvanzar = () => {}) {
       p_lng: gps?.lng ?? null,
       p_precision_m: gps?.precision != null ? Math.round(gps.precision) : null,
       p_referencia: referencia || null,
+      p_localidad_texto: localidadOtra || null,
     })
     if (error) throw error
     return data

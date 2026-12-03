@@ -38,6 +38,7 @@ Para conectarla a la base de datos, copia `.env.example` como `.env` y pon las c
    4. `supabase/migrations/0003_canalizacion.sql`
    5. `supabase/migrations/0004_panel.sql`
    6. `supabase/migrations/0005_proteccion.sql`
+   7. `supabase/migrations/0006_localidades.sql` (colonias y ejidos reales del municipio)
 3. En **Project Settings → API** copia la *Project URL* y la clave *anon public* a tu `.env`:
    ```
    VITE_SUPABASE_URL=https://xxxx.supabase.co

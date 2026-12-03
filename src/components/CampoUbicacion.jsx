@@ -1,3 +1,4 @@
+import BuscadorLocalidad from './BuscadorLocalidad'
 import { IconoPalomita, IconoUbicacion } from './Iconos'
 
 const MENSAJES_GPS = {
@@ -11,7 +12,7 @@ const MENSAJES_GPS = {
  * `gps` es { estado: 'inactivo' | 'buscando' | 'listo' | 'error', lat, lng, precision, mensaje }.
  */
 export default function CampoUbicacion({
-  gps, setGps, localidadId, setLocalidadId, referencia, setReferencia, localidades, idError,
+  gps, setGps, localidadId, setLocalidadId, localidadOtra, setLocalidadOtra, referencia, setReferencia, localidades, idError,
 }) {
   const hayGps = typeof navigator !== 'undefined' && 'geolocation' in navigator
 
@@ -33,9 +34,6 @@ export default function CampoUbicacion({
       { enableHighAccuracy: true, timeout: 15000, maximumAge: 60000 },
     )
   }
-
-  const colonias = localidades.filter((l) => l.tipo === 'colonia')
-  const ejidos = localidades.filter((l) => l.tipo === 'ejido')
 
   return (
     <div className="ubicacion">
@@ -83,29 +81,17 @@ export default function CampoUbicacion({
       <div className="separador-o etiqueta" aria-hidden="true">o también</div>
 
       <div className="campo">
-        <label htmlFor="localidad">
+        <label htmlFor="localidad" className="campo__titulo">
           Colonia o ejido {gps.estado === 'listo' && <span className="campo__opcional">(opcional)</span>}
         </label>
-        <select
-          id="localidad"
-          className="control"
-          value={localidadId}
-          onChange={(e) => setLocalidadId(e.target.value)}
-          aria-invalid={Boolean(idError) || undefined}
-          aria-describedby={idError}
-        >
-          <option value="">Elige de la lista</option>
-          {colonias.length > 0 && (
-            <optgroup label="Colonias">
-              {colonias.map((l) => <option key={l.id} value={l.id}>{l.nombre}</option>)}
-            </optgroup>
-          )}
-          {ejidos.length > 0 && (
-            <optgroup label="Ejidos">
-              {ejidos.map((l) => <option key={l.id} value={l.id}>{l.nombre}</option>)}
-            </optgroup>
-          )}
-        </select>
+        <BuscadorLocalidad
+          localidades={localidades}
+          localidadId={localidadId}
+          setLocalidadId={setLocalidadId}
+          otra={localidadOtra}
+          setOtra={setLocalidadOtra}
+          idError={idError}
+        />
       </div>
 
       <div className="campo">

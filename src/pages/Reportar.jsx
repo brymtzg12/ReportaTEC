@@ -13,15 +13,18 @@ const DESCRIPCION_MIN = 10
 const DESCRIPCION_MAX = 500
 
 /** Revisa el formulario y regresa un objeto { campo: mensaje } con lo que falta. */
-function validar({ categoriaId, descripcion, fotos, gps, localidadId }) {
+function validar({ categoriaId, descripcion, fotos, gps, localidadId, localidadOtra }) {
   const errores = {}
   if (!categoriaId) errores.categoria = 'Elige qué tipo de problema es.'
 
   if (fotos.some((f) => f.procesando)) errores.fotos = 'Espera a que terminen de prepararse las fotos.'
   else if (fotos.length === 0) errores.fotos = 'Agrega al menos una foto del problema.'
 
-  if (gps.estado !== 'listo' && !localidadId) {
-    errores.ubicacion = 'Indica dónde está: usa tu ubicación o elige tu colonia o ejido.'
+  const otra = localidadOtra.trim()
+  if (otra && otra.length < 3) {
+    errores.ubicacion = 'Escribe el nombre completo de tu colonia o ejido.'
+  } else if (gps.estado !== 'listo' && !localidadId && !otra) {
+    errores.ubicacion = 'Indica dónde está: usa tu ubicación o busca tu colonia o ejido.'
   }
 
   const texto = descripcion.trim()
@@ -43,6 +46,7 @@ export default function Reportar() {
   const [fotos, setFotos] = useState([])
   const [gps, setGps] = useState({ estado: 'inactivo' })
   const [localidadId, setLocalidadId] = useState('')
+  const [localidadOtra, setLocalidadOtra] = useState('')
   const [referencia, setReferencia] = useState('')
   const [intentoEnviar, setIntentoEnviar] = useState(false)
   const [envio, setEnvio] = useState(ENVIO_INICIAL)
@@ -61,7 +65,7 @@ export default function Reportar() {
     return () => { activo = false }
   }, [])
 
-  const errores = validar({ categoriaId, descripcion, fotos, gps, localidadId })
+  const errores = validar({ categoriaId, descripcion, fotos, gps, localidadId, localidadOtra })
   const mostrar = (campo) => (intentoEnviar ? errores[campo] : undefined)
   const largo = descripcion.trim().length
   const enviando = envio.estado === 'enviando'
@@ -72,6 +76,7 @@ export default function Reportar() {
       descripcion: descripcion.trim(),
       fotos: fotos.map((f) => f.archivo),
       localidadId,
+      localidadOtra: localidadId ? '' : localidadOtra.trim(),
       gps: gps.estado === 'listo' ? gps : null,
       referencia: referencia.trim(),
     }
@@ -86,12 +91,12 @@ export default function Reportar() {
         descripcion: datos.descripcion,
         fotos: datos.fotos.map((f) => f.size),
         ubicacion: datos.gps ? `${gps.lat.toFixed(5)}, ${gps.lng.toFixed(5)} (±${gps.precision} m)` : null,
-        localidad: localidad ? `${localidad.nombre} · zona ${localidad.zona}` : null,
+        localidad: localidad ? `${localidad.nombre} · zona ${localidad.zona}` : datos.localidadOtra || null,
       })
       return
     }
 
-    const firma = JSON.stringify([categoriaId, datos.descripcion, fotos.map((f) => f.id), localidadId, gps.lat, gps.lng, datos.referencia])
+    const firma = JSON.stringify([categoriaId, datos.descripcion, fotos.map((f) => f.id), localidadId, datos.localidadOtra, gps.lat, gps.lng, datos.referencia])
     if (claveRef.current.firma !== firma) claveRef.current = { clave: nuevaClaveEnvio(), firma }
 
     setEnvio({ estado: 'enviando', progreso: 'Preparando…', mensaje: '' })
@@ -142,6 +147,7 @@ export default function Reportar() {
     setFotos([])
     setGps({ estado: 'inactivo' })
     setLocalidadId('')
+    setLocalidadOtra('')
     setReferencia('')
     setCopiado(false)
     claveRef.current = { clave: null, firma: null }
@@ -282,6 +288,8 @@ export default function Reportar() {
                   setGps={setGps}
                   localidadId={localidadId}
                   setLocalidadId={setLocalidadId}
+                  localidadOtra={localidadOtra}
+                  setLocalidadOtra={setLocalidadOtra}
                   referencia={referencia}
                   setReferencia={setReferencia}
                   localidades={catalogos.localidades}
@@ -323,7 +331,18 @@ export default function Reportar() {
                 <strong>Falta completar {listaErrores.length === 1 ? 'un paso' : `${listaErrores.length} pasos`}:</strong>
                 <ul>
                   {listaErrores.map(([campo, mensaje]) => (
-                    <li key={campo}><a href={`#${CAMPO_DE_ERROR[campo]}`}>{mensaje}</a></li>
+                    <li key={campo}>
+                      <a
+                        href={`#${CAMPO_DE_ERROR[campo]}`}
+                        onClick={(e) => {
+                          // Si escribió su colonia a mano, el campo visible es otro.
+                          const otra = campo === 'ubicacion' && document.getElementById('localidad-otra')
+                          if (otra) { e.preventDefault(); otra.focus() }
+                        }}
+                      >
+                        {mensaje}
+                      </a>
+                    </li>
                   ))}
                 </ul>
               </div>

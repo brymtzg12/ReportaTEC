@@ -42,7 +42,11 @@ export async function cargarReportes() {
     .order('creado_en', { ascending: false })
     .limit(500)
   if (error) throw error
-  return data
+  // Si el ciudadano escribió una colonia que no está en el catálogo, se muestra marcada.
+  return data.map((r) => ({
+    ...r,
+    localidad: r.localidad ?? (r.localidad_texto ? `${r.localidad_texto} (no está en el catálogo)` : null),
+  }))
 }
 
 export async function cargarHistorial(reporteId) {

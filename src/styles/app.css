@@ -351,6 +351,43 @@ select.control {
 .separador-o { display: flex; align-items: center; gap: var(--esp-3); color: var(--color-texto-suave); }
 .separador-o::before, .separador-o::after { content: ""; flex: 1; border-top: var(--borde); }
 
+/* Buscador de colonia o ejido */
+.campo__titulo { font-weight: 600; font-size: var(--texto-sm); }
+.buscador-localidad { display: grid; gap: var(--esp-2); }
+.tipos { display: flex; flex-wrap: wrap; gap: var(--esp-2); }
+.tipo {
+  min-height: 36px; padding: 0 var(--esp-3);
+  border: var(--borde-control); border-radius: 999px;
+  background: var(--color-superficie); color: var(--color-texto-suave);
+  font: 600 var(--texto-xs) var(--fuente-texto); cursor: pointer;
+}
+.tipo:hover { color: var(--color-texto); border-color: var(--color-texto); }
+.tipo[aria-pressed="true"] { background: var(--color-primario); border-color: var(--color-primario); color: var(--color-sobre-primario); }
+.combobox { position: relative; }
+.combobox__lista {
+  position: absolute; z-index: 20; left: 0; right: 0; top: calc(100% + 4px);
+  max-height: 18rem; overflow-y: auto; margin: 0; padding: var(--esp-1) 0; list-style: none;
+  border: 1.5px solid var(--color-texto); border-radius: var(--radio-sm);
+  background: var(--color-superficie); box-shadow: var(--sombra-dura);
+  scrollbar-width: thin; scrollbar-color: var(--color-linea-control) transparent;
+}
+.combobox__opcion { display: grid; gap: 2px; min-height: var(--tactil); padding: var(--esp-2) var(--esp-4); cursor: pointer; }
+.combobox__opcion[aria-selected="true"] { background: var(--color-acento-tenue); box-shadow: inset 3px 0 0 var(--color-acento); }
+.combobox__nombre { font-weight: 600; }
+.combobox__dato { font-size: var(--texto-xs); color: var(--color-texto-suave); }
+.combobox__mas { padding: var(--esp-2) var(--esp-4); font-size: var(--texto-xs); color: var(--color-texto-suave); }
+.combobox__opcion--otra { border-top: var(--borde); }
+.combobox__opcion--otra .combobox__nombre { color: var(--color-acento-texto); }
+.localidad-elegida {
+  display: flex; justify-content: space-between; align-items: center; gap: var(--esp-3);
+  padding: var(--esp-3) var(--esp-4);
+  border: 1.5px solid var(--color-exito); border-radius: var(--radio-sm); background: var(--color-superficie);
+}
+.localidad-elegida__nombre { display: block; font-weight: 600; }
+.localidad-elegida__dato { display: block; font-size: var(--texto-xs); color: var(--color-texto-suave); }
+.boton-texto--en-linea { min-height: 0; padding: 0; font-size: inherit; }
+.buscador__ayuda { margin: 0; font-size: var(--texto-xs); color: var(--color-texto-suave); }
+
 /* Envío */
 .envio { display: grid; gap: var(--esp-4); padding-top: var(--esp-8); border-top: 1.5px solid var(--color-texto); }
 .envio__resumen { font-size: var(--texto-sm); color: var(--color-texto-suave); }
