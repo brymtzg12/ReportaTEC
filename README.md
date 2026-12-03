@@ -36,6 +36,7 @@ Para conectarla a la base de datos, copia `.env.example` como `.env` y pon las c
    2. `supabase/migrations/0002_seguridad.sql`
    3. `supabase/seed.sql`
    4. `supabase/migrations/0003_canalizacion.sql`
+   5. `supabase/migrations/0004_panel.sql`
 3. En **Project Settings → API** copia la *Project URL* y la clave *anon public* a tu `.env`:
    ```
    VITE_SUPABASE_URL=https://xxxx.supabase.co
@@ -100,3 +101,16 @@ Estados de un reporte: `recibido → asignado → en_proceso → resuelto` (o `r
 El ciudadano no lee ni escribe tablas directamente: crea su reporte con la función `crear_reporte()`, que valida los datos, evita duplicados al reintentar (con `clave_envio`) y regresa el folio. Un funcionario solo ve los reportes de su dependencia y solo puede cambiar el estado.
 
 Al guardarse, cada reporte se **canaliza solo**: si llegó por GPS se le asigna la colonia o ejido más cercano, y con su zona y su categoría se elige la dependencia (primero `reglas_canalizacion`, si no, la dependencia de la categoría). El ciudadano consulta su avance con `consultar_folio()`, que no muestra la descripción, las fotos ni las coordenadas. Los funcionarios cambian el estado con `cambiar_estado()`, que solo permite los pasos válidos y guarda una nota en el historial.
+
+## Dar de alta un funcionario
+
+1. En Supabase → **Authentication → Users → Add user → Create new user**, escribe el correo y la contraseña y marca **Auto Confirm User**.
+2. En **SQL Editor** liga esa cuenta con su dependencia:
+   ```sql
+   insert into public.funcionarios (id, nombre, dependencia_id)
+   select u.id, 'Nombre del funcionario', d.id
+   from auth.users u, public.dependencias d
+   where u.email = 'correo@ejemplo.com'
+     and d.nombre = 'Ecología y Medio Ambiente';
+   ```
+3. Con ese correo y contraseña entra en `/panel`. Solo verá los reportes de su dependencia.
