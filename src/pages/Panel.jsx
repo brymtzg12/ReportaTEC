@@ -1,10 +1,13 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import DetalleReporte from '../components/DetalleReporte'
+import Indicadores from '../components/Indicadores'
+import MapaReportes from '../components/MapaReportes'
 import { ESTADOS, formatearFecha } from '../lib/folios'
 import { cargarFuncionario, cargarReportes, cerrarSesion, iniciarSesion, useSesion } from '../lib/panel'
 import { supabase } from '../lib/supabase'
 
 const FILTROS = ['todos', 'recibido', 'asignado', 'en_proceso', 'resuelto', 'rechazado']
+const VISTAS = [['lista', 'Lista'], ['mapa', 'Mapa'], ['indicadores', 'Indicadores']]
 
 export default function Panel() {
   const { cargando, sesion } = useSesion()
@@ -144,6 +147,7 @@ function Tablero({ funcionario }) {
   const [filtro, setFiltro] = useState('todos')
   const [busqueda, setBusqueda] = useState('')
   const [seleccionado, setSeleccionado] = useState(null)
+  const [vista, setVista] = useState('lista')
 
   const recargar = useCallback(async () => {
     try {
@@ -188,6 +192,24 @@ function Tablero({ funcionario }) {
         </div>
       </header>
 
+      <div className="vistas" role="group" aria-label="Vista del panel">
+        {VISTAS.map(([clave, nombre]) => (
+          <button
+            key={clave}
+            type="button"
+            className="vista"
+            aria-pressed={vista === clave}
+            onClick={() => setVista(clave)}
+          >
+            {nombre}
+          </button>
+        ))}
+      </div>
+
+      {vista === 'indicadores' ? (
+        reportes.estado === 'listo' ? <Indicadores reportes={reportes.lista} /> : <p className="tablero__vacio" role="status">Cargando reportes…</p>
+      ) : (
+      <>
       <div className="filtros" role="group" aria-label="Filtrar por estado">
         {FILTROS.map((f) => (
           <button
@@ -204,6 +226,11 @@ function Tablero({ funcionario }) {
       </div>
 
       <div className={`tablero${actual ? ' tablero--con-detalle' : ''}`}>
+        {vista === 'mapa' ? (
+          <div className="tablero__lista">
+            <MapaReportes reportes={visibles} seleccionado={seleccionado} alSeleccionar={setSeleccionado} />
+          </div>
+        ) : (
         <section className="tablero__lista" aria-label="Lista de reportes">
           <label htmlFor="buscar" className="solo-lectores">Buscar reportes</label>
           <input
@@ -249,6 +276,7 @@ function Tablero({ funcionario }) {
             ))}
           </ul>
         </section>
+        )}
 
         {actual && (
           <DetalleReporte
@@ -259,6 +287,8 @@ function Tablero({ funcionario }) {
           />
         )}
       </div>
+      </>
+      )}
     </div>
   )
 }

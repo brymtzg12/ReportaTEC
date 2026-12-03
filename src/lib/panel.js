@@ -55,6 +55,18 @@ export async function cargarHistorial(reporteId) {
   return data
 }
 
+/** Fecha en que se resolvió cada reporte de la dependencia: { reporteId: fecha ISO }. */
+export async function cargarResoluciones() {
+  const { data, error } = await supabase
+    .from('historial_estados')
+    .select('reporte_id, creado_en')
+    .eq('estado_nuevo', 'resuelto')
+    .order('creado_en')
+  if (error) throw error
+  // Si un reporte se reabrió y se volvió a resolver, cuenta la última vez.
+  return Object.fromEntries(data.map((h) => [h.reporte_id, h.creado_en]))
+}
+
 /** Enlaces temporales (1 hora) para ver las fotos del bucket privado. */
 export async function enlacesFotos(rutas) {
   if (!rutas?.length) return []
