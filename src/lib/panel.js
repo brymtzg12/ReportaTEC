@@ -26,12 +26,18 @@ export const cerrarSesion = () => supabase.auth.signOut()
 export async function cargarFuncionario(id) {
   const { data, error } = await supabase
     .from('funcionarios')
-    .select('id, nombre, activo, dependencias(nombre)')
+    // '*' en vez de nombrar es_admin: así el panel sigue funcionando si aún no se corre la migración 0007
+    .select('*, dependencias(nombre)')
     .eq('id', id)
     .maybeSingle()
   if (error) throw error
   if (!data || !data.activo) return null
-  return { id: data.id, nombre: data.nombre, dependencia: data.dependencias?.nombre ?? '' }
+  return {
+    id: data.id,
+    nombre: data.nombre,
+    dependencia: data.dependencias?.nombre ?? '',
+    esAdmin: data.es_admin === true,
+  }
 }
 
 /** Reportes de la dependencia del funcionario (las reglas RLS filtran el resto). */

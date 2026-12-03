@@ -5,7 +5,7 @@ import { SIGUIENTES, accionPara, cambiarEstado, cargarHistorial, enlacesFotos } 
 const NOTA_MAX = 500
 
 /** Detalle de un reporte en el panel: datos, fotos, cambio de estado e historial. */
-export default function DetalleReporte({ reporte, alCerrar, alCambiar }) {
+export default function DetalleReporte({ reporte, alCerrar, alCambiar, mostrarDependencia = false }) {
   const [fotos, setFotos] = useState({ estado: 'cargando', urls: [] })
   const [historial, setHistorial] = useState([])
   const [nuevoEstado, setNuevoEstado] = useState(null)
@@ -60,22 +60,26 @@ export default function DetalleReporte({ reporte, alCerrar, alCambiar }) {
       : null
 
   return (
-    <article className="detalle entrada" aria-labelledby="detalle-titulo">
-      <button type="button" className="boton-texto detalle__volver" onClick={alCerrar}>← Volver a la lista</button>
+    <article className="detalle" aria-labelledby="detalle-titulo">
+      <div className="detalle__barra">
+        <button type="button" className="boton-texto detalle__volver" onClick={alCerrar}>← Volver a la lista</button>
+        <button type="button" className="detalle__cerrar" onClick={alCerrar} aria-label="Cerrar detalle">×</button>
+      </div>
 
-      <header className="seguimiento__cabecera">
+      <header className="detalle__cabecera">
         <div>
-          <p className="etiqueta">{reporte.categoria}</p>
-          <h2 id="detalle-titulo" className="seguimiento__folio" tabIndex={-1} ref={tituloRef}>{reporte.folio}</h2>
+          <h2 id="detalle-titulo" className="detalle__folio" tabIndex={-1} ref={tituloRef}>{reporte.folio}</h2>
+          <p className="detalle__categoria">{reporte.categoria}</p>
         </div>
         <span className={`sello-estado sello-estado--${reporte.estado}`}>{ESTADOS[reporte.estado].nombre}</span>
       </header>
 
       <dl className="seguimiento__datos">
         <div><dt>Recibido</dt><dd>{formatearFecha(reporte.creado_en)}</dd></div>
+        {mostrarDependencia && <div><dt>Dependencia</dt><dd>{reporte.dependencia ?? 'Sin asignar'}</dd></div>}
         <div>
           <dt>Lugar</dt>
-          <dd>{reporte.localidad ?? 'Sin colonia'}{reporte.zona ? ` · zona ${reporte.zona}` : ''}</dd>
+          <dd>{reporte.localidad ?? 'Sin colonia'}{reporte.zona ? `, zona ${reporte.zona}` : ''}</dd>
         </div>
         {mapa && (
           <div>

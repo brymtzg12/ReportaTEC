@@ -72,8 +72,7 @@ export default function Panel() {
 
 function Cabecera() {
   return (
-    <header className="pagina__cabecera entrada">
-      <p className="etiqueta">Dependencias municipales</p>
+    <header className="pagina__cabecera">
       <h1>Panel de funcionarios</h1>
       <p>Cada dependencia ve los reportes que le corresponden y actualiza su estado.</p>
     </header>
@@ -148,6 +147,8 @@ function Tablero({ funcionario }) {
   const [busqueda, setBusqueda] = useState('')
   const [seleccionado, setSeleccionado] = useState(null)
   const [vista, setVista] = useState('lista')
+  const [dependencia, setDependencia] = useState('todas')
+  const esAdmin = funcionario.esAdmin
 
   const recargar = useCallback(async () => {
     try {
@@ -161,30 +162,52 @@ function Tablero({ funcionario }) {
 
   useEffect(() => { recargar() }, [recargar])
 
-  const conteo = useMemo(() => {
-    const c = { todos: reportes.lista.length }
-    for (const r of reportes.lista) c[r.estado] = (c[r.estado] ?? 0) + 1
-    return c
+  // Dependencias que aparecen en los reportes, para el filtro del administrador
+  const dependencias = useMemo(() => {
+    const cuenta = new Map()
+    for (const r of reportes.lista) {
+      const nombre = r.dependencia ?? 'Sin asignar'
+      cuenta.set(nombre, (cuenta.get(nombre) ?? 0) + 1)
+    }
+    return [...cuenta].sort((a, b) => a[0].localeCompare(b[0], 'es'))
   }, [reportes.lista])
+
+  const deLaDependencia = useMemo(
+    () => (dependencia === 'todas'
+      ? reportes.lista
+      : reportes.lista.filter((r) => (r.dependencia ?? 'Sin asignar') === dependencia)),
+    [reportes.lista, dependencia],
+  )
+
+  const conteo = useMemo(() => {
+    const c = { todos: deLaDependencia.length }
+    for (const r of deLaDependencia) c[r.estado] = (c[r.estado] ?? 0) + 1
+    return c
+  }, [deLaDependencia])
 
   const visibles = useMemo(() => {
     const texto = busqueda.trim().toLowerCase()
-    return reportes.lista.filter(
+    return deLaDependencia.filter(
       (r) =>
         (filtro === 'todos' || r.estado === filtro) &&
-        (!texto || [r.folio, r.categoria, r.localidad, r.descripcion].some((v) => v?.toLowerCase().includes(texto))),
+        (!texto ||
+          [r.folio, r.categoria, r.localidad, r.descripcion, esAdmin ? r.dependencia : null]
+            .some((v) => v?.toLowerCase().includes(texto))),
     )
-  }, [reportes.lista, filtro, busqueda])
+  }, [deLaDependencia, filtro, busqueda, esAdmin])
 
   const actual = reportes.lista.find((r) => r.id === seleccionado) ?? null
 
   return (
     <div className="pagina contenedor contenedor--ancho">
-      <header className="tablero__cabecera entrada">
+      <header className="tablero__cabecera">
         <div>
-          <p className="etiqueta">{funcionario.dependencia}</p>
           <h1>Reportes</h1>
-          <p className="tablero__usuario">{funcionario.nombre}</p>
+          <p className="tablero__usuario">
+            {esAdmin ? 'Todas las dependencias' : funcionario.dependencia}
+            <span aria-hidden="true"> / </span>
+            {funcionario.nombre}
+          </p>
         </div>
         <div className="tablero__acciones">
           <button type="button" className="boton boton--secundario boton--chico" onClick={recargar}>Actualizar</button>
@@ -192,6 +215,7 @@ function Tablero({ funcionario }) {
         </div>
       </header>
 
+      <div className="tablero__controles">
       <div className="vistas" role="group" aria-label="Vista del panel">
         {VISTAS.map(([clave, nombre]) => (
           <button
@@ -206,8 +230,31 @@ function Tablero({ funcionario }) {
         ))}
       </div>
 
+      {esAdmin && (
+        <div className="tablero__dependencia">
+          <label htmlFor="filtro-dependencia">Dependencia</label>
+          <select
+            id="filtro-dependencia"
+            className="control"
+            value={dependencia}
+            onChange={(e) => {
+              setDependencia(e.target.value)
+              setSeleccionado(null)
+            }}
+          >
+            <option value="todas">Todas ({reportes.lista.length})</option>
+            {dependencias.map(([nombre, total]) => (
+              <option key={nombre} value={nombre}>{nombre} ({total})</option>
+            ))}
+          </select>
+        </div>
+      )}
+      </div>
+
       {vista === 'indicadores' ? (
-        reportes.estado === 'listo' ? <Indicadores reportes={reportes.lista} /> : <p className="tablero__vacio" role="status">Cargando reportes…</p>
+        reportes.estado === 'listo'
+          ? <Indicadores reportes={deLaDependencia} porDependencia={esAdmin && dependencia === 'todas'} />
+          : <p className="tablero__vacio" role="status">Cargando reportes…</p>
       ) : (
       <>
       <div className="filtros" role="group" aria-label="Filtrar por estado">
@@ -250,7 +297,9 @@ function Tablero({ funcionario }) {
           )}
           {reportes.estado === 'listo' && visibles.length === 0 && (
             <p className="tablero__vacio">
-              {reportes.lista.length === 0 ? 'Tu dependencia todavía no tiene reportes.' : 'Ningún reporte coincide con el filtro.'}
+              {reportes.lista.length > 0
+                ? 'Ningún reporte coincide con el filtro.'
+                : esAdmin ? 'Todavía no hay reportes.' : 'Tu dependencia todavía no tiene reportes.'}
             </p>
           )}
 
@@ -263,14 +312,16 @@ function Tablero({ funcionario }) {
                   aria-current={r.id === seleccionado || undefined}
                   onClick={() => setSeleccionado(r.id)}
                 >
-                  <span className="reporte-fila__arriba">
-                    <span className="reporte-fila__folio">{r.folio}</span>
-                    <span className={`sello-estado sello-estado--chico sello-estado--${r.estado}`}>{ESTADOS[r.estado].nombre}</span>
-                  </span>
+                  <span className={`reporte-fila__estado estado-punto estado-punto--${r.estado}`}>{ESTADOS[r.estado].nombre}</span>
+                  <span className="reporte-fila__folio">{r.folio}</span>
                   <span className="reporte-fila__categoria">{r.categoria}</span>
-                  <span className="reporte-fila__dato">
-                    {r.localidad ?? 'Sin colonia'} · {formatearFecha(r.creado_en)}
+                  <span className="reporte-fila__lugar">
+                    {r.localidad ?? 'Sin colonia'}
+                    {esAdmin && dependencia === 'todas' && r.dependencia && (
+                      <span className="reporte-fila__dependencia">{r.dependencia}</span>
+                    )}
                   </span>
+                  <time className="reporte-fila__fecha" dateTime={r.creado_en}>{formatearFecha(r.creado_en)}</time>
                 </button>
               </li>
             ))}
@@ -284,6 +335,7 @@ function Tablero({ funcionario }) {
             reporte={actual}
             alCerrar={() => setSeleccionado(null)}
             alCambiar={recargar}
+            mostrarDependencia={esAdmin}
           />
         )}
       </div>

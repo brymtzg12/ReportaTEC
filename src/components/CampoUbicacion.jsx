@@ -78,7 +78,7 @@ export default function CampoUbicacion({
         </div>
       </div>
 
-      <div className="separador-o etiqueta" aria-hidden="true">o también</div>
+      <div className="separador-o" aria-hidden="true">o también</div>
 
       <div className="campo">
         <label htmlFor="localidad" className="campo__titulo">

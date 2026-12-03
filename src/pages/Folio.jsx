@@ -56,11 +56,13 @@ export default function Folio() {
 
   return (
     <div className="pagina contenedor">
-      <header className="pagina__cabecera entrada">
-        <p className="etiqueta">Seguimiento</p>
+      <header className="pagina__cabecera">
         <h1>Consulta tu folio</h1>
         <p>Escribe el folio que recibiste al enviar tu reporte para ver en qué estado está.</p>
       </header>
+
+      <div className="consulta">
+      <div className="consulta__lado">
 
       {!supabase ? (
         <p className="nota nota--modo">
@@ -97,7 +99,36 @@ export default function Folio() {
         </form>
       )}
 
+      {guardados.length > 0 && (
+        <section className="guardados" aria-labelledby="titulo-guardados">
+          <h2 id="titulo-guardados" className="guardados__titulo">Enviados desde este celular</h2>
+          <ul role="list">
+            {guardados.map((g) => (
+              <li key={g.folio}>
+                <Link
+                  to={`/folio?f=${encodeURIComponent(g.folio)}`}
+                  className="guardado"
+                  aria-current={consulta.reporte?.folio === g.folio || undefined}
+                >
+                  <span className="guardado__folio">{g.folio}</span>
+                  <span className="guardado__dato">{g.categoria ?? 'Reporte'}, {formatearFecha(g.fecha)}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+      </div>
+
       <div className="resultado" ref={resultadoRef} tabIndex={-1} aria-live="polite">
+        {(consulta.estado === 'inactivo' || consulta.estado === 'invalido') && (
+          <div className="resultado__vacio">
+            <p>Aquí aparece el avance de tu reporte: quién lo atiende, en qué paso va y las notas de la dependencia.</p>
+          </div>
+        )}
+        {consulta.estado === 'buscando' && (
+          <div className="resultado__vacio" role="status"><span className="girando" aria-hidden="true" /> Buscando el folio…</div>
+        )}
         {consulta.estado === 'listo' && <Seguimiento reporte={consulta.reporte} />}
         {consulta.estado === 'no-existe' && (
           <div className="marcador">
@@ -112,22 +143,7 @@ export default function Folio() {
           </div>
         )}
       </div>
-
-      {guardados.length > 0 && (
-        <section className="guardados" aria-labelledby="titulo-guardados">
-          <h2 id="titulo-guardados" className="etiqueta">Enviados desde este celular</h2>
-          <ul role="list">
-            {guardados.map((g) => (
-              <li key={g.folio}>
-                <Link to={`/folio?f=${encodeURIComponent(g.folio)}`} className="guardado">
-                  <span className="guardado__folio">{g.folio}</span>
-                  <span className="guardado__dato">{g.categoria ?? 'Reporte'} · {formatearFecha(g.fecha)}</span>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
+      </div>
     </div>
   )
 }
@@ -138,14 +154,15 @@ function Seguimiento({ reporte }) {
   const historial = [...reporte.historial].reverse()
 
   return (
-    <article className="seguimiento entrada">
-      <header className="seguimiento__cabecera">
+    <article className="comprobante">
+      <header className="comprobante__cabeza">
         <div>
-          <p className="etiqueta">Folio</p>
-          <h2 className="seguimiento__folio">{reporte.folio}</h2>
+          <span className="comprobante__rotulo">Folio</span>
+          <h2 className="comprobante__folio">{reporte.folio}</h2>
         </div>
         <span className={`sello-estado sello-estado--${reporte.estado}`}>{ESTADOS[reporte.estado]?.nombre}</span>
       </header>
+      <div className="comprobante__cuerpo">
 
       <dl className="seguimiento__datos">
         <div><dt>Problema</dt><dd>{reporte.categoria}</dd></div>
@@ -180,6 +197,7 @@ function Seguimiento({ reporte }) {
           </li>
         ))}
       </ol>
+      </div>
     </article>
   )
 }

@@ -1,25 +1,58 @@
-/* Tokens de diseño · dirección «Ventanilla y sello»
-   Papel cálido, verde institucional y un único acento naranja de sello oficial.
-   Todo el CSS de la app consume estas variables. */
+/* Tokens de diseño · dirección «Lila nocturno»
+   Violeta profundo con lila suave y un toque menta. Superficies con profundidad
+   (luz arriba, sombra abajo) para dar sensación 3D sin cargar la página.
+   Todo el CSS de la app consume estas variables. Contrastes revisados (AA). */
 
 :root {
+  color-scheme: light;
+
   /* Color */
-  --color-fondo: #F3EFE7;
-  --color-superficie: #FBF9F4;
-  --color-linea: #D9D1C3;          /* filetes y separadores */
-  --color-linea-control: #8C8273;  /* bordes de campos (≥ 3:1 sobre el fondo) */
-  --color-texto: #1C1B18;
-  --color-texto-suave: #5F594F;
-  --color-primario: #1F3A34;       /* verde institucional */
-  --color-sobre-primario: #F3EFE7;
-  --color-acento: #C2410C;         /* rellenos y sellos */
-  --color-acento-texto: #9A3412;   /* texto en color acento (≥ 4.5:1) */
+  --color-fondo: #F4F1FA;
+  --color-superficie: #FFFFFF;
+  --color-superficie-2: #FAF8FE;      /* zonas hundidas: campos, filas */
+  --color-linea: #E3DDF0;             /* filetes y separadores */
+  --color-linea-control: #8E86A8;     /* bordes de campos (≥ 3:1) */
+  --color-texto: #1E1A2E;
+  --color-texto-suave: #5B5570;
+  --color-primario: #3B2A78;          /* violeta profundo: acción principal */
+  --color-primario-claro: #5B43B8;
+  --color-sobre-primario: #FFFFFF;
+  --color-acento: #8B6CF0;            /* lila: rellenos, brillos, detalles */
+  --color-acento-texto: #5B3FC4;      /* texto en lila (≥ 4.5:1) */
   --color-sobre-acento: #FFFFFF;
-  --color-acento-tenue: #F6E3D6;
-  --color-foco: #C2410C;
-  --color-exito: #2F6B45;
-  --color-error: #A4261D;
-  --color-error-tenue: #F7E1DE;
+  --color-acento-tenue: #ECE6FD;
+  --color-menta: #2F9E83;
+  --color-foco: #6D4FE0;
+  --color-exito: #1D7A62;
+  --color-exito-tenue: #DDF3EC;
+  --color-aviso: #8A5A00;
+  --color-error: #B4232F;
+  --color-error-tenue: #FBE4E6;
+  --color-seleccion: #F1ECFE;         /* renglón o tarjeta elegida */
+
+  /* Estados del reporte: mismos tres grupos que el mapa del panel */
+  --estado-nuevo: #A3401A;            --estado-nuevo-fondo: #FCEBE3;
+  --estado-atencion: #1F5FAF;         --estado-atencion-fondo: #E4EEFB;
+  --estado-cerrado: #1D7A62;          --estado-cerrado-fondo: #DDF3EC;
+  --estado-rechazado: #5B5570;        --estado-rechazado-fondo: #ECE9F3;
+
+  /* Profundidad: luz desde arriba y sombras con tinte violeta */
+  --brillo-borde: inset 0 1px 0 rgb(255 255 255 / 0.9);
+  --sombra-1: 0 1px 2px rgb(40 24 96 / 0.06), 0 2px 6px rgb(40 24 96 / 0.06);
+  --sombra-2: 0 2px 4px rgb(40 24 96 / 0.05), 0 8px 24px rgb(40 24 96 / 0.10);
+  --sombra-3: 0 4px 8px rgb(40 24 96 / 0.06), 0 24px 48px -8px rgb(40 24 96 / 0.22);
+  --sombra-boton: 0 1px 0 rgb(255 255 255 / 0.25) inset, 0 -2px 0 rgb(0 0 0 / 0.18) inset, 0 6px 16px -4px rgb(59 42 120 / 0.55);
+  --vidrio: rgb(255 255 255 / 0.72);
+  --vidrio-borde: rgb(255 255 255 / 0.6);
+  --aurora-1: rgb(139 108 240 / 0.22);
+  --aurora-2: rgb(47 158 131 / 0.12);
+  --aurora-3: rgb(236 140 190 / 0.14);
+
+  --sombra-hoja: 0 1px 2px rgb(40 24 96 / 0.05), 0 8px 24px -12px rgb(40 24 96 / 0.16);
+
+  /* Compatibilidad con estilos anteriores */
+  --sombra-dura: var(--sombra-3);
+  --sombra-dura-sm: var(--sombra-1);
 
   /* Tipografía */
   --fuente-display: "Bricolage Grotesque", "Arial Narrow", sans-serif;
@@ -32,11 +65,11 @@
   --texto-lg: 1.25rem;
   --texto-xl: clamp(1.5rem, 1.2rem + 1.2vw, 2rem);
   --texto-2xl: clamp(2rem, 1.4rem + 2.6vw, 3.25rem);
-  --texto-3xl: clamp(2.6rem, 1.5rem + 5vw, 5rem);
+  --texto-3xl: clamp(2.5rem, 1.4rem + 5vw, 5.25rem);
 
   --interlineado-titular: 1.02;
   --interlineado-texto: 1.55;
-  --tracking-titular: -0.025em;
+  --tracking-titular: -0.03em;
   --tracking-etiqueta: 0.09em;
 
   /* Espaciado (escala de 4 px) */
@@ -50,46 +83,75 @@
   --esp-10: 2.5rem;
   --esp-12: 3rem;
   --esp-16: 4rem;
+  --esp-20: 5rem;
 
   /* Forma */
-  --radio-sm: 3px;
+  --radio-sm: 10px;
+  --radio-md: 16px;
+  --radio-lg: 24px;
+  --radio-pill: 999px;
+  --radio-control: 12px;              /* campos y botones de las páginas internas */
+  --radio-hoja: 16px;                 /* hojas de las páginas internas */
   --borde: 1px solid var(--color-linea);
   --borde-control: 1px solid var(--color-linea-control);
-  --sombra-dura: 4px 4px 0 var(--color-texto);
-  --sombra-dura-sm: 2px 2px 0 var(--color-texto);
 
   /* Movimiento */
   --curva: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --curva-resorte: cubic-bezier(0.34, 1.4, 0.5, 1);
   --duracion-rapida: 150ms;
   --duracion-media: 250ms;
-  --duracion-lenta: 500ms;
+  --duracion-lenta: 600ms;
 
   /* Layout */
   --ancho-lectura: 62ch;
-  --ancho-formulario: 40rem;
-  --ancho-max: 72rem;
+  --ancho-formulario: 44rem;
+  --ancho-max: 74rem;
   --tactil: 44px;
+  --alto-encabezado: 64px;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --color-fondo: #121614;
-    --color-superficie: #1A201D;
-    --color-linea: #2D3631;
-    --color-linea-control: #6B776F;
-    --color-texto: #E9E6DD;
-    --color-texto-suave: #A3A89F;
-    --color-primario: #9CC5B5;
-    --color-sobre-primario: #121614;
-    --color-acento: #F0743E;
-    --color-acento-texto: #F0743E;
-    --color-sobre-acento: #121614;
-    --color-acento-tenue: #3A2419;
-    --color-foco: #F0743E;
-    --color-exito: #7BC096;
-    --color-error: #FF8A7F;
-    --color-error-tenue: #3A1D1A;
-    --sombra-dura: 4px 4px 0 #000;
-    --sombra-dura-sm: 2px 2px 0 #000;
+    color-scheme: dark;
+    --color-fondo: #0F0C1D;
+    --color-superficie: #1A1630;
+    --color-superficie-2: #151127;
+    --color-linea: #2E2850;
+    --color-linea-control: #6F6894;
+    --color-texto: #ECE8F7;
+    --color-texto-suave: #A9A2C4;
+    --color-primario: #B49CFF;
+    --color-primario-claro: #C9B8FF;
+    --color-sobre-primario: #120E24;
+    --color-acento: #B49CFF;
+    --color-acento-texto: #C4B2FF;
+    --color-sobre-acento: #120E24;
+    --color-acento-tenue: #2A2150;
+    --color-menta: #5FD3B0;
+    --color-foco: #C4B2FF;
+    --color-exito: #5FD3B0;
+    --color-exito-tenue: #133229;
+    --color-aviso: #F2C14E;
+    --color-error: #FF8A93;
+    --color-error-tenue: #3A1720;
+    --color-seleccion: #221B42;
+
+    --estado-nuevo: #FFA77E;          --estado-nuevo-fondo: #38201A;
+    --estado-atencion: #8DB9F5;       --estado-atencion-fondo: #172741;
+    --estado-cerrado: #5FD3B0;        --estado-cerrado-fondo: #133229;
+    --estado-rechazado: #B3ACC9;      --estado-rechazado-fondo: #252040;
+
+    --sombra-hoja: 0 1px 2px rgb(0 0 0 / 0.3), 0 12px 28px -14px rgb(0 0 0 / 0.6);
+
+    --brillo-borde: inset 0 1px 0 rgb(255 255 255 / 0.06);
+    --sombra-1: 0 1px 2px rgb(0 0 0 / 0.4), 0 2px 6px rgb(0 0 0 / 0.25);
+    --sombra-2: 0 2px 4px rgb(0 0 0 / 0.35), 0 10px 28px rgb(0 0 0 / 0.4);
+    --sombra-3: 0 4px 10px rgb(0 0 0 / 0.4), 0 28px 56px -10px rgb(0 0 0 / 0.65);
+    --sombra-boton: 0 1px 0 rgb(255 255 255 / 0.4) inset, 0 -2px 0 rgb(0 0 0 / 0.2) inset, 0 8px 24px -6px rgb(180 156 255 / 0.5);
+    --vidrio: rgb(26 22 48 / 0.7);
+    --vidrio-borde: rgb(255 255 255 / 0.08);
+    --aurora-1: rgb(139 108 240 / 0.20);
+    --aurora-2: rgb(95 211 176 / 0.08);
+    --aurora-3: rgb(236 140 190 / 0.08);
   }
 }

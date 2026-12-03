@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import CampoFotos from '../components/CampoFotos'
 import CampoUbicacion from '../components/CampoUbicacion'
-import { ICONO_CATEGORIA } from '../components/Iconos'
+import { ICONO_CATEGORIA, IconoPalomita } from '../components/Iconos'
 import { CATALOGOS_RESPALDO, cargarCatalogos } from '../lib/catalogos'
 import { formatearPeso } from '../lib/comprimirImagen'
 import { enviarReporte, mensajeDeError, nuevaClaveEnvio } from '../lib/enviarReporte'
@@ -165,24 +165,38 @@ export default function Reportar() {
 
   const listaErrores = Object.entries(errores)
 
+  // Avance de los cuatro pasos, para el índice lateral (o la barra en celular)
+  const pasos = [
+    { id: 'paso-tipo', nombre: 'Tipo de problema', listo: !errores.categoria },
+    { id: 'paso-fotos', nombre: 'Fotos', listo: !errores.fotos },
+    { id: 'paso-lugar', nombre: 'Lugar', listo: !errores.ubicacion },
+    { id: 'paso-descripcion', nombre: 'Descripción', listo: !errores.descripcion },
+  ]
+  const completos = pasos.filter((p) => p.listo).length
+
   return (
     <div className="pagina contenedor">
       {listo?.folio && (
-        <section className="confirmacion entrada" aria-labelledby="titulo-folio">
-          <p className="etiqueta">Reporte enviado</p>
-          <h2 id="titulo-folio" tabIndex={-1} ref={resultadoRef}>Recibimos tu reporte</h2>
-          <p>Guarda este folio. Con él puedes ver en qué va tu reporte.</p>
-          <div className="folio-emitido">
-            <span className="folio-emitido__etiqueta">Tu folio</span>
-            <strong className="folio-emitido__valor">{listo.folio}</strong>
-            <button type="button" className="boton boton--secundario boton--chico" onClick={copiarFolio}>
-              {copiado ? 'Copiado' : 'Copiar folio'}
-            </button>
+        <section className="confirmacion" aria-labelledby="titulo-folio">
+          <h1 id="titulo-folio" tabIndex={-1} ref={resultadoRef}>Recibimos tu reporte</h1>
+          <p className="confirmacion__intro">Guarda este folio. Con él puedes ver en qué va tu reporte.</p>
+          <div className="comprobante comprobante--emitido">
+            <div className="comprobante__cabeza">
+              <div>
+                <span className="comprobante__rotulo">Folio</span>
+                <strong className="comprobante__folio">{listo.folio}</strong>
+              </div>
+              <button type="button" className="boton boton--secundario boton--chico" onClick={copiarFolio}>
+                {copiado ? 'Copiado' : 'Copiar folio'}
+              </button>
+            </div>
+            <div className="comprobante__cuerpo">
+              <p>
+                {listo.categoria ? `Tu reporte de «${listo.categoria}» ya se turnó a la dependencia que lo atiende. ` : ''}
+                El folio también queda guardado en este celular, en «Mi folio».
+              </p>
+            </div>
           </div>
-          <p className="confirmacion__nota">
-            {listo.categoria ? `Tu reporte de «${listo.categoria}» ya se turnó a la dependencia que lo atiende. ` : ''}
-            El folio también queda guardado en este celular, en «Mi folio».
-          </p>
           <div className="confirmacion__acciones">
             <Link className="boton" to={`/folio?f=${encodeURIComponent(listo.folio)}`}>Ver seguimiento</Link>
             <button type="button" className="boton-texto" onClick={nuevoReporte}>Hacer otro reporte</button>
@@ -191,9 +205,9 @@ export default function Reportar() {
       )}
 
       {listo?.vistaPrevia && (
-        <section className="confirmacion entrada" aria-live="polite">
-          <p className="etiqueta">Vista previa · sin base de datos</p>
-          <h2>El reporte está completo</h2>
+        <section className="confirmacion" aria-live="polite">
+          <h1>El reporte está completo</h1>
+          <p className="confirmacion__intro">Vista previa sin base de datos.</p>
           <p>Falta el archivo <code>.env</code> con las claves de Supabase, así que no se guardó. Esto es lo que se enviaría:</p>
           <dl>
             <dt>Problema</dt><dd>{listo.categoria}</dd>
@@ -212,8 +226,7 @@ export default function Reportar() {
       )}
 
       <div hidden={Boolean(listo)}>
-        <header className="pagina__cabecera entrada">
-          <p className="etiqueta">Nuevo reporte</p>
+        <header className="pagina__cabecera">
           <h1>¿Qué problema encontraste?</h1>
           <p>Llena los cuatro pasos. Tu reporte llega a la dependencia que atiende ese tipo de problema en tu zona.</p>
         </header>
@@ -230,11 +243,33 @@ export default function Reportar() {
           </p>
         )}
 
+        <div className="reporte">
+        <nav className="avance" aria-label="Avance del reporte">
+          <p className="avance__resumen">
+            <span>{completos} de 4 pasos listos</span>
+            <span className="avance__barra" aria-hidden="true"><span style={{ '--avance': completos / 4 }} /></span>
+          </p>
+          <ol className="avance__lista" role="list">
+            {pasos.map((p, i) => (
+              <li key={p.id}>
+                <a href={`#${p.id}`} className={`avance__paso${p.listo ? ' avance__paso--listo' : ''}`}>
+                  <span className="avance__marca" aria-hidden="true">{p.listo ? <IconoPalomita /> : i + 1}</span>
+                  {p.nombre}
+                  {p.listo && <span className="solo-lectores"> (listo)</span>}
+                </a>
+              </li>
+            ))}
+          </ol>
+          <p className="avance__nota">¿Hay peligro para alguien? Llama al <strong>911</strong>.</p>
+        </nav>
+
         <form className="formulario" onSubmit={enviar} noValidate aria-busy={enviando}>
           <fieldset className="formulario__campos" disabled={enviando}>
             {/* 01 · Categoría */}
-            <div className="bloque">
-              <span className="bloque__numero" aria-hidden="true">01</span>
+            <div className="bloque" id="paso-tipo">
+              <span className={`bloque__numero${pasos[0].listo ? ' bloque__numero--listo' : ''}`} aria-hidden="true">
+                {pasos[0].listo ? <IconoPalomita /> : 1}
+              </span>
               <fieldset aria-describedby={mostrar('categoria') ? 'error-categoria' : undefined}>
                 <legend>Tipo de problema</legend>
                 <p className="bloque__ayuda">Elige el que más se parezca.</p>
@@ -267,8 +302,10 @@ export default function Reportar() {
             </div>
 
             {/* 02 · Fotos */}
-            <div className="bloque">
-              <span className="bloque__numero" aria-hidden="true">02</span>
+            <div className="bloque" id="paso-fotos">
+              <span className={`bloque__numero${pasos[1].listo ? ' bloque__numero--listo' : ''}`} aria-hidden="true">
+                {pasos[1].listo ? <IconoPalomita /> : 2}
+              </span>
               <fieldset>
                 <legend>Fotos</legend>
                 <p className="bloque__ayuda">Hasta tres. Que se vea bien el problema y algo del lugar.</p>
@@ -278,8 +315,10 @@ export default function Reportar() {
             </div>
 
             {/* 03 · Ubicación */}
-            <div className="bloque">
-              <span className="bloque__numero" aria-hidden="true">03</span>
+            <div className="bloque" id="paso-lugar">
+              <span className={`bloque__numero${pasos[2].listo ? ' bloque__numero--listo' : ''}`} aria-hidden="true">
+                {pasos[2].listo ? <IconoPalomita /> : 3}
+              </span>
               <fieldset>
                 <legend>¿Dónde está?</legend>
                 <p className="bloque__ayuda">Con una de las dos opciones es suficiente.</p>
@@ -300,8 +339,10 @@ export default function Reportar() {
             </div>
 
             {/* 04 · Descripción */}
-            <div className="bloque">
-              <span className="bloque__numero" aria-hidden="true">04</span>
+            <div className="bloque" id="paso-descripcion">
+              <span className={`bloque__numero${pasos[3].listo ? ' bloque__numero--listo' : ''}`} aria-hidden="true">
+                {pasos[3].listo ? <IconoPalomita /> : 4}
+              </span>
               <div>
                 <label htmlFor="descripcion" className="bloque__titulo">Cuéntanos qué pasa</label>
                 <p className="bloque__ayuda">Desde cuándo está así, qué tan grande es o si afecta a alguien.</p>
@@ -364,6 +405,7 @@ export default function Reportar() {
             </p>
           </div>
         </form>
+        </div>
       </div>
     </div>
   )

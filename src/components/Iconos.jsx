@@ -93,8 +93,8 @@ export function IconoFlecha(props) {
 export function IconoMarca(props) {
   return (
     <svg viewBox="0 0 24 24" aria-hidden="true" {...props}>
-      <circle cx="12" cy="12" r="10" fill="none" stroke="var(--color-acento)" strokeWidth="2.5" />
-      <circle cx="12" cy="12" r="4" fill="var(--color-primario)" />
+      <circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" strokeWidth="2.5" opacity="0.55" />
+      <circle cx="12" cy="12" r="3.5" fill="currentColor" />
     </svg>
   )
 }

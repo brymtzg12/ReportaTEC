@@ -22,7 +22,7 @@ function agrupar(reportes, campo, vacio) {
 }
 
 /** Indicadores de atención de la dependencia, calculados con sus reportes. */
-export default function Indicadores({ reportes }) {
+export default function Indicadores({ reportes, porDependencia = false }) {
   const [resoluciones, setResoluciones] = useState(null)
 
   useEffect(() => {
@@ -54,11 +54,18 @@ export default function Indicadores({ reportes }) {
       atrasados: atrasados.length,
       porCategoria: agrupar(reportes, 'categoria', 'Sin categoría'),
       porLugar: agrupar(reportes, 'localidad', 'Sin colonia (solo GPS)').slice(0, 8),
+      porDependencia: agrupar(reportes, 'dependencia', 'Sin dependencia'),
     }
   }, [reportes, resoluciones])
 
   if (reportes.length === 0) {
-    return <p className="tablero__vacio">Cuando tu dependencia reciba reportes, aquí verás sus indicadores.</p>
+    return (
+      <p className="tablero__vacio">
+        {porDependencia
+          ? 'Todavía no hay reportes con este filtro.'
+          : 'Cuando tu dependencia reciba reportes, aquí verás sus indicadores.'}
+      </p>
+    )
   }
 
   return (
@@ -94,6 +101,9 @@ export default function Indicadores({ reportes }) {
       <div className="barras-rejilla">
         <Barras titulo="Por tipo de problema" filas={datos.porCategoria} />
         <Barras titulo="Por colonia o ejido" filas={datos.porLugar} />
+        {porDependencia && datos.porDependencia.length > 1 && (
+          <Barras titulo="Por dependencia" filas={datos.porDependencia} />
+        )}
       </div>
     </section>
   )
