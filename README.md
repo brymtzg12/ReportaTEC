@@ -28,6 +28,7 @@ Todo funciona en capas gratuitas.
 - **Envío seguro ante mala señal:** si se cae la conexión, el reporte se reintenta solo y no se duplica.
 - **Folio** al terminar (ej. `RT-2612-K7Q3M8P`), que queda guardado en el celular.
 - **Mi folio** (`/folio`): muestra quién atiende el reporte, en qué paso va y las notas de la dependencia. No muestra la descripción, las fotos ni las coordenadas.
+- **Autorización para Facebook** (opcional): una casilla para permitir que una foto del reporte se publique en la página de ReportaTEC.
 
 **Para los funcionarios** (`/panel`, con cuenta)
 
@@ -37,6 +38,7 @@ Todo funciona en capas gratuitas.
 - **Mapa** con los reportes que tienen GPS, coloreados por estado.
 - **Indicadores:** total, porcentaje resuelto, tiempo promedio de atención, reportes atrasados (más de 7 días abiertos) y gráficas por tipo de problema y por colonia.
 - **Administrador:** una cuenta marcada como administradora ve y atiende los reportes de todas las dependencias, con filtro por dependencia y una gráfica por dependencia. En «Indicadores» puede borrar las fotos que se subieron sin quedar en ningún reporte.
+- **Publicar en Facebook** (solo administrador): en el detalle de un reporte autorizado, revisa la foto y la publica en la página con tipo, colonia, estado y folio.
 - La sesión del panel se cierra sola tras 30 minutos sin uso.
 
 **Páginas de información:** cómo funciona con preguntas frecuentes (`/como-funciona`), aviso de privacidad (`/privacidad`) y términos de uso (`/terminos`), enlazadas en el pie y junto al botón de enviar.
@@ -139,9 +141,9 @@ La publicación la hace la Edge Function `supabase/functions/publicar-facebook`,
 
 Si Facebook responde que el token venció, repite el paso 3 y actualiza `FB_PAGE_TOKEN`.
 
-## Antes de publicar
+## Datos que hay que mantener al día
 
-- Pon un correo real del equipo en `CORREO_CONTACTO` (`src/lib/legal.js`). Aparece en el aviso de privacidad y en los términos para que la gente pida ver o borrar sus datos.
+- El correo de contacto está en `CORREO_CONTACTO` (`src/lib/legal.js`). Aparece en el aviso de privacidad y en los términos para que la gente pida ver o borrar sus datos; si cambia, cámbialo ahí.
 - El aviso de privacidad promete borrar fotos y descripción **un año después de cerrar** cada reporte. Si se cambia ese plazo, hay que cambiarlo también en `src/pages/Privacidad.jsx`.
 
 ## Ramas y forma de trabajo

@@ -1,7 +1,7 @@
 /**
  * Datos de contacto que aparecen en el aviso de privacidad, los términos y el pie de página.
- * IMPORTANTE: antes de publicar, pon aquí un correo real del equipo que alguien revise.
- * Si se queda vacío, las páginas piden escribir desde «Mi folio» y no muestran un correo.
+ * El correo es público: ahí llegan las solicitudes para ver, corregir o borrar datos.
+ * Si cambia el aviso de privacidad o los términos, actualiza también la fecha.
  */
 export const RESPONSABLE = 'Los NavaScripts'
 export const CORREO_CONTACTO = 'bryanmtz49@gmail.com'
