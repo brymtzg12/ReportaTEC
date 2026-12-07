@@ -4,5 +4,5 @@
  * Si se queda vacío, las páginas piden escribir desde «Mi folio» y no muestran un correo.
  */
 export const RESPONSABLE = 'Los NavaScripts'
-export const CORREO_CONTACTO = ''
-export const ACTUALIZADO = '2 de diciembre de 2026'
+export const CORREO_CONTACTO = 'bryanmtz49@gmail.com'
+export const ACTUALIZADO = '6 de diciembre de 2026'
