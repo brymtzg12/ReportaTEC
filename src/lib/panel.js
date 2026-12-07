@@ -99,6 +99,22 @@ export async function enlacesFotos(rutas) {
   return data.map((f) => f.signedUrl).filter(Boolean)
 }
 
+/**
+ * Publica el reporte en la página de Facebook (solo administrador).
+ * Lo hace la Edge Function "publicar-facebook"; regresa { post_id, aviso? }.
+ */
+export async function publicarEnFacebook(reporteId) {
+  const { data, error } = await supabase.functions.invoke('publicar-facebook', {
+    body: { reporte_id: reporteId },
+  })
+  if (error) {
+    // La función responde { error: 'mensaje' } con el motivo.
+    const detalle = await error.context?.json?.().catch(() => null)
+    throw new Error(detalle?.error || 'No se pudo publicar en Facebook. Revisa que la función esté desplegada.')
+  }
+  return data
+}
+
 export async function cambiarEstado(reporteId, estado, nota) {
   const { error } = await supabase.rpc('cambiar_estado', {
     p_reporte_id: reporteId,

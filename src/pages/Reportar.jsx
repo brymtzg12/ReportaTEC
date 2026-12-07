@@ -48,6 +48,7 @@ export default function Reportar() {
   const [localidadId, setLocalidadId] = useState('')
   const [localidadOtra, setLocalidadOtra] = useState('')
   const [referencia, setReferencia] = useState('')
+  const [autorizaPublicar, setAutorizaPublicar] = useState(false)
   const [intentoEnviar, setIntentoEnviar] = useState(false)
   const [envio, setEnvio] = useState(ENVIO_INICIAL)
   const [listo, setListo] = useState(null)
@@ -79,6 +80,7 @@ export default function Reportar() {
       localidadOtra: localidadId ? '' : localidadOtra.trim(),
       gps: gps.estado === 'listo' ? gps : null,
       referencia: referencia.trim(),
+      autorizaPublicar,
     }
     const categoria = catalogos.categorias.find((c) => String(c.id) === categoriaId)
 
@@ -96,7 +98,7 @@ export default function Reportar() {
       return
     }
 
-    const firma = JSON.stringify([categoriaId, datos.descripcion, fotos.map((f) => f.id), localidadId, datos.localidadOtra, gps.lat, gps.lng, datos.referencia])
+    const firma = JSON.stringify([categoriaId, datos.descripcion, fotos.map((f) => f.id), localidadId, datos.localidadOtra, gps.lat, gps.lng, datos.referencia, autorizaPublicar])
     if (claveRef.current.firma !== firma) claveRef.current = { clave: nuevaClaveEnvio(), firma }
 
     setEnvio({ estado: 'enviando', progreso: 'Preparando…', mensaje: '' })
@@ -149,6 +151,7 @@ export default function Reportar() {
     setLocalidadId('')
     setLocalidadOtra('')
     setReferencia('')
+    setAutorizaPublicar(false)
     setCopiado(false)
     claveRef.current = { clave: null, firma: null }
     window.scrollTo({ top: 0 })
@@ -367,6 +370,19 @@ export default function Reportar() {
           </fieldset>
 
           <div className="envio">
+            <label className="casilla">
+              <input
+                type="checkbox"
+                checked={autorizaPublicar}
+                onChange={(e) => setAutorizaPublicar(e.target.checked)}
+                disabled={enviando}
+              />
+              <span>
+                Autorizo que una de mis fotos se publique en la página de Facebook de ReportaTEC, con el tipo de
+                problema, la colonia y el folio, sin mi descripción ni mi ubicación exacta.{' '}
+                <span className="campo__opcional">(opcional)</span>
+              </span>
+            </label>
             {intentoEnviar && listaErrores.length > 0 && (
               <div className="alerta" role="alert" tabIndex={-1} ref={alertaRef}>
                 <strong>Falta completar {listaErrores.length === 1 ? 'un paso' : `${listaErrores.length} pasos`}:</strong>

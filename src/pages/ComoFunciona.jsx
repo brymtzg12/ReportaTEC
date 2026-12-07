@@ -8,6 +8,7 @@ const PREGUNTAS = [
   ['¿Qué significa «No procede»?', 'Que la dependencia no lo puede atender, por ejemplo porque es un terreno privado o le toca a otra autoridad. Siempre deja una nota con la razón.'],
   ['Perdí mi folio, ¿cómo lo recupero?', 'Si lo enviaste desde el mismo celular, aparece en «Mi folio», en la lista de enviados. Si borraste los datos del navegador, ya no se puede recuperar.'],
   ['¿Alguien más puede ver mi reporte?', 'Quien tenga tu folio ve el estado y las notas, pero no tus fotos, tu descripción ni la ubicación exacta.'],
+  ['¿Mi reporte sale en Facebook?', 'Solo si marcas la casilla de autorización al enviarlo. En ese caso, el administrador revisa la foto y puede publicarla en la página de ReportaTEC con el tipo de problema, la colonia y el folio. Tu descripción y la ubicación exacta nunca se publican.'],
 ]
 
 export default function ComoFunciona() {

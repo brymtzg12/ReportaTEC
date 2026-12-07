@@ -376,6 +376,7 @@ function Tablero({ funcionario }) {
             alCerrar={() => setSeleccionado(null)}
             alCambiar={recargar}
             mostrarDependencia={esAdmin}
+            esAdmin={esAdmin}
           />
         )}
       </div>

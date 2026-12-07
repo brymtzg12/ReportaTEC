@@ -48,7 +48,13 @@ export default function Terminos() {
           <h2>Qué pasa con tu reporte</h2>
           <p>
             La dependencia decide cómo y cuándo atenderlo y puede marcarlo como «No procede», con una nota que explica
-            la razón. Las fotos que envías se usan solo para atender el reporte; no se publican.
+            la razón. Las fotos que envías se usan para atender el reporte.
+          </p>
+          <p>
+            Si marcas la casilla de autorización al enviarlo, aceptas que una de tus fotos se publique en la página de
+            Facebook de ReportaTEC con el tipo de problema, la colonia, el estado y el folio. Publicarla es decisión del
+            administrador, que la revisa antes. Si no la marcas, no se publica nada. Puedes pedir que se quite en
+            cualquier momento escribiendo a <Contacto />.
           </p>
         </section>
 

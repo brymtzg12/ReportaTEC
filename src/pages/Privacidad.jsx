@@ -66,8 +66,16 @@ export default function Privacidad() {
             la dependencia, la colonia y las notas, pero no la descripción, las fotos ni el punto exacto.
           </p>
           <p>
+            <strong>Publicación en Facebook (solo si la autorizas).</strong> Al enviar tu reporte puedes marcar una
+            casilla para autorizar que una de tus fotos se publique en la página de Facebook de ReportaTEC, junto con el
+            tipo de problema, la colonia o ejido, el estado y el folio. Antes de publicarla, el administrador revisa que
+            la foto no muestre rostros, placas ni nada ofensivo. Nunca se publican tu descripción, tu referencia ni el
+            punto exacto. Si no marcas la casilla, nada de tu reporte se publica.
+          </p>
+          <p>
             Los datos se guardan en Supabase (base de datos y fotos) y el sitio se publica con Cloudflare. Estos
-            proveedores solo los almacenan y transmiten por cuenta nuestra.
+            proveedores solo los almacenan y transmiten por cuenta nuestra. Lo que se publica en Facebook queda
+            también sujeto a las reglas de Meta.
           </p>
         </section>
 
@@ -84,7 +92,8 @@ export default function Privacidad() {
           <p>
             Puedes pedir ver, corregir o borrar los datos de tu reporte, u oponerte a su uso (derechos ARCO). Como no
             pedimos tu nombre, la forma de identificar tu reporte es el folio: escribe a <Contacto /> con tu folio y lo
-            que quieres que hagamos. Te respondemos en un máximo de 20 días hábiles.
+            que quieres que hagamos. También puedes pedir que quitemos de Facebook la publicación de tu reporte. Te respondemos en un máximo de
+            20 días hábiles.
           </p>
         </section>
 

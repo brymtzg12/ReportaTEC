@@ -1,11 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
 import { ESTADOS, formatearFecha } from '../lib/folios'
-import { SIGUIENTES, accionPara, cambiarEstado, cargarHistorial, enlacesFotos } from '../lib/panel'
+import { SIGUIENTES, accionPara, cambiarEstado, cargarHistorial, enlacesFotos, publicarEnFacebook } from '../lib/panel'
 
 const NOTA_MAX = 500
 
 /** Detalle de un reporte en el panel: datos, fotos, cambio de estado e historial. */
-export default function DetalleReporte({ reporte, alCerrar, alCambiar, mostrarDependencia = false }) {
+export default function DetalleReporte({ reporte, alCerrar, alCambiar, mostrarDependencia = false, esAdmin = false }) {
   const [fotos, setFotos] = useState({ estado: 'cargando', urls: [] })
   const [historial, setHistorial] = useState([])
   const [nuevoEstado, setNuevoEstado] = useState(null)
@@ -160,6 +160,10 @@ export default function DetalleReporte({ reporte, alCerrar, alCambiar, mostrarDe
         )}
       </section>
 
+      {esAdmin && reporte.autoriza_publicar !== undefined && (
+        <PublicarFacebook reporte={reporte} foto={fotos.urls[0]} alPublicar={alCambiar} />
+      )}
+
       <h3 className="seguimiento__subtitulo">Historial</h3>
       <ol className="historial" role="list">
         {historial.map((h) => (
@@ -171,5 +175,78 @@ export default function DetalleReporte({ reporte, alCerrar, alCambiar, mostrarDe
         ))}
       </ol>
     </article>
+  )
+}
+
+const SITIO = 'https://reportatec.pages.dev'
+
+/** Pie de foto igual al que arma la función publicar-facebook. */
+function pieDeFoto(r) {
+  // En el panel, la colonia escrita a mano lleva una marca que no va en Facebook.
+  const localidad = r.localidad?.replace(' (no está en el catálogo)', '')
+  const lugar = localidad ? ` en ${localidad}` : ''
+  return [
+    `Reporte ${r.folio}`,
+    `${r.categoria}${lugar}`,
+    `Estado: ${ESTADOS[r.estado]?.nombre ?? r.estado}`,
+    '',
+    `Sigue su avance con el folio en ${SITIO}/folio`,
+  ].join('\n')
+}
+
+/** Publicación en Facebook: solo el administrador, solo si el ciudadano autorizó. */
+function PublicarFacebook({ reporte, foto, alPublicar }) {
+  const [estado, setEstado] = useState({ enviando: false, error: '', aviso: '' })
+
+  let contenido
+  if (reporte.publicado_fb_en) {
+    contenido = (
+      <p className="publicacion__nota">
+        Publicado el {formatearFecha(reporte.publicado_fb_en)}.{' '}
+        {reporte.publicacion_fb_id && (
+          <a href={`https://www.facebook.com/${reporte.publicacion_fb_id}`} target="_blank" rel="noreferrer">
+            Ver la publicación
+          </a>
+        )}
+      </p>
+    )
+  } else if (!reporte.autoriza_publicar) {
+    contenido = <p className="publicacion__nota">El ciudadano no autorizó publicar este reporte.</p>
+  } else if (reporte.estado === 'rechazado') {
+    contenido = <p className="publicacion__nota">Un reporte que no procede no se publica.</p>
+  } else {
+    const pie = pieDeFoto(reporte)
+    async function publicar() {
+      if (!window.confirm('Se publicará la primera foto con este texto en la página de Facebook. ¿Revisaste que la foto no muestre caras, placas ni nada ofensivo?')) return
+      setEstado({ enviando: true, error: '', aviso: '' })
+      try {
+        const r = await publicarEnFacebook(reporte.id)
+        setEstado({ enviando: false, error: '', aviso: r?.aviso ?? '' })
+        await alPublicar()
+      } catch (e) {
+        setEstado({ enviando: false, error: e.message, aviso: '' })
+      }
+    }
+    contenido = (
+      <div className="publicacion__vista">
+        {foto && <img src={foto} alt={`Foto que se publicará del reporte ${reporte.folio}`} className="publicacion__foto" />}
+        <div className="publicacion__texto">
+          <p className="publicacion__pie">{pie}</p>
+          <p className="buscador__ayuda">No se publica la descripción, la referencia ni el punto GPS.</p>
+          {estado.error && <p className="error-campo" role="alert">{estado.error}</p>}
+          {estado.aviso && <p className="error-campo" role="status">{estado.aviso}</p>}
+          <button type="button" className="boton boton--chico" onClick={publicar} disabled={estado.enviando}>
+            {estado.enviando ? 'Publicando…' : 'Publicar en Facebook'}
+          </button>
+        </div>
+      </div>
+    )
+  }
+
+  return (
+    <section className="publicacion" aria-labelledby="publicacion-titulo">
+      <h3 id="publicacion-titulo" className="seguimiento__subtitulo">Facebook</h3>
+      {contenido}
+    </section>
   )
 }

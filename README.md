@@ -79,6 +79,7 @@ Para conectarla a la base de datos, copia `.env.example` como `.env` y pon las c
    7. `supabase/migrations/0006_localidades.sql`: colonias y ejidos reales del municipio
    8. `supabase/migrations/0007_administrador.sql`: rol de administrador
    9. `supabase/migrations/0008_endurecimiento.sql`: límites contra abuso, folios más largos y limpieza de fotos
+   10. `supabase/migrations/0009_publicacion.sql`: autorización del ciudadano y publicación en Facebook
 3. En **Authentication → Sign In / Providers** apaga **Allow new users to sign up**. Las cuentas del panel solo las crea el administrador (siguiente sección); si el registro queda abierto, cualquiera puede crear cuentas con la clave pública.
 4. En **Project Settings → API** copia la *Project URL* y la clave *anon public* a tu `.env`:
    ```
@@ -121,6 +122,23 @@ where id = (select id from auth.users where email = 'correo@ejemplo.com');
 
 El archivo `public/_redirects` hace que las rutas (`/reportar`, `/folio`, `/panel`) funcionen al recargar la página. `public/_headers` agrega las cabeceras de seguridad: si se usa un servicio nuevo (otra API, analítica u otro mapa), hay que agregar su dominio a la línea `Content-Security-Policy` o el navegador lo bloqueará. Si cambia el proyecto de Supabase, también hay que cambiar ahí su dirección.
 
+## Publicación en Facebook
+
+El ciudadano puede autorizar, con una casilla al enviar, que una de sus fotos se publique. El administrador la revisa en el panel (detalle del reporte → **Facebook**) y la publica con un botón. Se publica la primera foto con el tipo de problema, la colonia, el estado y el folio; nunca la descripción, la referencia ni el GPS.
+
+La publicación la hace la Edge Function `supabase/functions/publicar-facebook`, con la sesión del administrador (no usa la clave *service_role*). El token de Facebook vive solo como secreto en Supabase.
+
+1. Crea la página de Facebook de ReportaTEC (tú como administrador).
+2. En [developers.facebook.com](https://developers.facebook.com) crea una app tipo **Business**. Mientras esté en modo desarrollo, sus administradores pueden publicar en sus propias páginas sin la revisión de Meta.
+3. En **Graph API Explorer**, con esa app:
+   1. Genera un token de usuario con los permisos `pages_show_list`, `pages_read_engagement` y `pages_manage_posts`.
+   2. Cámbialo por uno de larga duración (**Access Token Debugger → Extend Access Token**).
+   3. Con ese token pide `me/accounts` y copia el `id` y el `access_token` de la página. Ese token de página no vence.
+4. En Supabase → **Edge Functions → Secrets** agrega `FB_PAGE_ID` y `FB_PAGE_TOKEN`.
+5. Despliega la función: en **Edge Functions → Deploy a new function → Via Editor**, llámala `publicar-facebook` y pega el contenido de `index.ts`; o con la CLI: `npx supabase functions deploy publicar-facebook`.
+
+Si Facebook responde que el token venció, repite el paso 3 y actualiza `FB_PAGE_TOKEN`.
+
 ## Antes de publicar
 
 - Pon un correo real del equipo en `CORREO_CONTACTO` (`src/lib/legal.js`). Aparece en el aviso de privacidad y en los términos para que la gente pida ver o borrar sus datos.
@@ -154,7 +172,8 @@ public/
   compartir.jpg   Imagen que aparece al compartir la liga (WhatsApp, Facebook)
   _headers        Cabeceras de seguridad de Cloudflare
 supabase/
-  migrations/     Tablas, seguridad y funciones (0001 a 0008)
+  migrations/     Tablas, seguridad y funciones (0001 a 0009)
+  functions/      Edge Function que publica en Facebook
   seed.sql        Datos de arranque
 ```
 

@@ -750,6 +750,15 @@ select.control {
   background: var(--color-superficie-2);
 }
 .envio__resumen { font-size: var(--texto-sm); color: var(--color-texto-suave); }
+.casilla {
+  display: grid; grid-template-columns: auto 1fr; gap: var(--esp-3); align-items: start;
+  font-size: var(--texto-sm); color: var(--color-texto); cursor: pointer;
+}
+.casilla input {
+  width: 1.25rem; height: 1.25rem; margin: 0.15rem 0 0;
+  accent-color: var(--color-acento); cursor: pointer;
+}
+.casilla input:focus-visible { outline: 2px solid var(--color-acento); outline-offset: 2px; }
 .envio__legal { font-size: var(--texto-xs, 0.8125rem); color: var(--color-texto-suave); margin-top: var(--esp-2); }
 @media (max-width: 40rem) {
   /* En celular el botón de enviar queda a la mano */
@@ -1053,6 +1062,16 @@ select.control {
 .cambio__opciones .boton[aria-pressed="true"] { background: var(--color-primario); color: var(--color-sobre-primario); }
 .cambio__confirmar { display: grid; gap: var(--esp-3); margin-top: var(--esp-4); padding: var(--esp-4); border-radius: var(--radio-control); background: var(--color-superficie-2); border: var(--borde); }
 .cambio__confirmar textarea.control { min-height: 5rem; }
+.publicacion__nota { color: var(--color-texto-suave); font-size: var(--texto-sm); }
+.publicacion__vista { display: grid; grid-template-columns: 8rem 1fr; gap: var(--esp-4); align-items: start; }
+.publicacion__foto { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: var(--radio-sm); background: var(--color-linea); }
+.publicacion__texto { display: grid; gap: var(--esp-3); justify-items: start; }
+.publicacion__pie {
+  white-space: pre-line; margin: 0; padding: var(--esp-3) var(--esp-4);
+  border-radius: var(--radio-control); border: var(--borde); background: var(--color-superficie-2);
+  font-size: var(--texto-sm);
+}
+@media (max-width: 30rem) { .publicacion__vista { grid-template-columns: 1fr; } }
 .cambio__botones { display: flex; flex-wrap: wrap; align-items: center; gap: var(--esp-3); }
 
 /* Mapa */
