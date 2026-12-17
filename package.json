@@ -1,7 +1,7 @@
 {
   "name": "reportatec",
   "private": true,
-  "version": "0.1.0",
+  "version": "1.0.0",
   "type": "module",
   "description": "Reportes ciudadanos de servicios públicos para San Pedro de las Colonias, Coahuila.",
   "scripts": {
